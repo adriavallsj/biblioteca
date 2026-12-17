@@ -1,0 +1,12 @@
+baseURL = "https://example.org/"
+defaultContentLanguage = "ca"
+title = "La meva biblioteca"
+
+[languages.ca]
+  locale = "ca"
+
+# Manté disponibles els camins existents, com ara portades/diarios.png.
+staticDir = ["static", "portades"]
+
+[build]
+  writeStats = true
