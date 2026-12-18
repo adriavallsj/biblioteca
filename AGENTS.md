@@ -33,19 +33,17 @@ No eliminar, renombrar ni normalitzar camps o valors de les fitxes en bloc sense
 
 - La vista principal és una prestatgeria frontal i plana, amb les cobertes completes visibles.
 - La vista inicial és propera i centrada en una filera: mostrar aproximadament la filera central sencera i mitja filera per sobre i per sota, tant a ordinador com a mòbil.
-- Limitar el desplaçament a les vores de la prestatgeria; no permetre explorar espai buit infinit.
-- Cada balda té 10 llibres.
+- Limitar el desplaçament a les vores de la prestatgeria; no permetre explorar espai buit.
+- Cada prestatge té 10 llibres.
 - Aplicar textura de fusta a les baldes.
 - L'amplada de les cobertes depèn del camp `mida`. Mida petita: 240px, mida mitjana: 300px, mida gran: 330px.
 - En clicar una coberta, obrir una finestra modal amb tots els camps del front matter del llibre excepte mida i tags.
 - L'ordre alfabètic per defecte és editorial A–Z, després autor A–Z pel seu últim mot i, en cas d'empat, títol A–Z.
 - Oferir també ordenació alfabètica, exclusivament per títol, autor, editorial o gènere. En ordenar per autor, fer servir l'últim mot del camp `autor`.
-- Cercar i filtrar independentment de l'ordenació, emprant els camps del front matter.
+- Oferir filtres combinables d'idioma, estat i valoraci.
 - La navegació funciona com un mapa: arrossegar desplaça la prestatgeria; un clic senzill obre la fitxa. En mòbil, permetre arrossegament i zoom amb gestos.
 - Oferir controls de zoom accessibles, i una manera de moure's amb el teclat.
 - Fer que la prestatgeria, els controls i la modal siguin còmodes també en pantalles petites.
-- La web és estàtica: no implementar escriptura de fitxes, canvis d'estat ni valoracions des de la web per ara. L'edició és a Obsidian i se sincronitza amb Git.
-- No escollir ni afegir un tema, framework o dependència de disseny sense necessitat o acord.
 
 ## Desenvolupament i publicació
 
