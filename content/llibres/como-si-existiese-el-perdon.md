@@ -8,7 +8,7 @@ idioma: Castellà
 valoracio: "4"
 estat: llegit
 portada: portades/perdon.png
-mida: "mitjà"
+mida: petit
 tags:
   - nouvelle
 publicar: true

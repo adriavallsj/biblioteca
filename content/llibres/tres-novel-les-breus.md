@@ -8,7 +8,7 @@ idioma: Català
 valoracio: "0"
 estat: llegint
 portada: portades/tolstoi.jpg
-mida: "mitjà"
+mida: mitjà
 tags:
   - nouvelle
 publicar: true

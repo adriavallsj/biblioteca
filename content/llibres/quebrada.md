@@ -1,14 +1,14 @@
 ---
-titol: "Quebrada"
-autor: "Mariana Travacio"
-editorial: "Las Afueras"
-categoria: "Ficció"
-genere: "Narrativa"
-idioma: "Castellà"
+titol: Quebrada
+autor: Mariana Travacio
+editorial: Las Afueras
+categoria: Ficció
+genere: Narrativa
+idioma: Castellà
 valoracio: "4"
-estat: "llegit"
-portada: "portades/quebrada.png"
-mida: "mitjà"
+estat: llegit
+portada: portades/quebrada.png
+mida: petit
 tags: []
 publicar: true
 ---

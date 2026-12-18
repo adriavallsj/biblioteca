@@ -8,7 +8,7 @@ idioma: Castellà
 valoracio: "3"
 estat: llegit
 portada: portades/caer.png
-mida: "mitjà"
+mida: petit
 tags:
   - contes
 publicar: true
