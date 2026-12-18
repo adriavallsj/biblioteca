@@ -1,0 +1,95 @@
+{{ $books := slice }}
+{{ range where site.RegularPages "Section" "llibres" }}
+  {{ if and .Params.publicar (ne .File.BaseFileName "prova") }}
+    {{ $cover := "" }}
+    {{ with .Params.portada }}{{ $cover = . | relURL }}{{ end }}
+    {{ $fields := dict
+      "titol" .Params.titol
+      "autor" .Params.autor
+      "editorial" .Params.editorial
+      "categoria" .Params.categoria
+      "genere" .Params.genere
+      "idioma" .Params.idioma
+      "valoracio" .Params.valoracio
+      "estat" .Params.estat
+      "portada" .Params.portada
+      "mida" .Params.mida
+      "tags" (.Params.tags | default (slice))
+      "publicar" .Params.publicar
+    }}
+    {{ $books = $books | append (dict "id" .File.BaseFileName "fields" $fields "cover" $cover) }}
+  {{ end }}
+{{ end }}
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#eee9dc">
+    <meta name="description" content="Una prestatgeria visual per explorar la meva biblioteca personal.">
+    <title>{{ site.Title }}</title>
+    <link rel="stylesheet" href="{{ "css/shelf.css" | relURL }}">
+  </head>
+  <body>
+    <header class="site-header" aria-label="Navegació de la biblioteca">
+      <details id="library-navigation" class="library-navigation">
+        <summary class="nav-toggle">
+          <span class="visually-hidden">Obre el menú de cerca i filtres</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </summary>
+        <section class="library-tools" aria-label="Cerca, ordenació i filtres">
+          <div class="primary-controls">
+            <label class="search-control">
+              <span class="visually-hidden">Cerca llibres</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+              <input id="search" type="search" placeholder="Cerca per títol, autor, editorial..." autocomplete="off">
+            </label>
+            <label class="sort-control">
+              <span>Ordena</span>
+              <select id="sort">
+                <option value="default">Editorial · autor · títol</option>
+                <option value="titol">Títol A–Z</option>
+                <option value="autor">Autor A–Z</option>
+                <option value="editorial">Editorial A–Z</option>
+                <option value="genere">Gènere A–Z</option>
+              </select>
+            </label>
+            <details class="filter-panel">
+              <summary><span aria-hidden="true">☷</span> Filtres</summary>
+              <div class="filter-popover">
+                <div class="filter-heading">
+                  <strong>Filtra la biblioteca</strong>
+                  <button id="reset-filters" class="text-button" type="button">Neteja</button>
+                </div>
+                <div id="filter-controls" class="filter-controls"></div>
+              </div>
+            </details>
+          </div>
+          <p id="result-count" class="result-count" aria-live="polite"></p>
+        </section>
+      </details>
+    </header>
+
+    <main>
+      <section id="library-viewport" class="library-viewport" aria-label="Prestatgeria de llibres" tabindex="0">
+        <div id="library-world" class="library-world">
+          <div id="shelves" class="shelves"></div>
+        </div>
+        <div class="zoom-controls" aria-label="Controls de visualització">
+          <button type="button" id="zoom-in" aria-label="Apropa">+</button>
+          <button type="button" id="zoom-out" aria-label="Allunya">−</button>
+          <button type="button" id="zoom-fit" aria-label="Enquadra la prestatgeria">⤢</button>
+        </div>
+        <p class="pan-hint">Arrossega per explorar · clica una coberta per veure'n la fitxa</p>
+      </section>
+    </main>
+
+    <dialog id="book-dialog" class="book-dialog" aria-labelledby="dialog-title">
+      <button id="dialog-close" class="dialog-close" type="button" aria-label="Tanca la fitxa">×</button>
+      <div id="dialog-content"></div>
+    </dialog>
+
+    <script id="book-data" type="application/json">{{ $books | jsonify | safeJS }}</script>
+    <script src="{{ "js/shelf.js" | relURL }}" defer></script>
+  </body>
+</html>
