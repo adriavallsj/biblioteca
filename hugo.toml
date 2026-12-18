@@ -34,3 +34,7 @@ title = "La meva biblioteca"
   [[module.mounts]]
     source = "portades"
     target = "static/portades"
+  # Mateixa carpeta muntada com a assets per poder llegir les dimensions de les cobertes.
+  [[module.mounts]]
+    source = "portades"
+    target = "assets/portades"

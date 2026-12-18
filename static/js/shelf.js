@@ -7,18 +7,24 @@
   const shelves = document.querySelector("#shelves");
   const searchInput = document.querySelector("#search");
   const sortSelect = document.querySelector("#sort");
-  const filterControls = document.querySelector("#filter-controls");
+  const sortLabel = document.querySelector("#sort-label");
+  const filterPanels = [...document.querySelectorAll(".filter-panel")];
   const resultCount = document.querySelector("#result-count");
   const dialog = document.querySelector("#book-dialog");
   const dialogContent = document.querySelector("#dialog-content");
   const dialogClose = document.querySelector("#dialog-close");
+  const header = document.querySelector(".site-header");
 
   if (!dataNode || !viewport || !world || !shelves) return;
 
+  const BOOKS_PER_SHELF = 15;
   const books = JSON.parse(dataNode.textContent || "[]").map((book) => ({
     id: book.id,
     fields: book.fields || {},
     cover: book.cover || "",
+    coverWidth: Number(book.coverWidth) || 0,
+    coverHeight: Number(book.coverHeight) || 0,
+    fieldOrder: Array.isArray(book.fieldOrder) ? book.fieldOrder : [],
   }));
   const collator = new Intl.Collator("ca", {
     sensitivity: "base",
@@ -26,15 +32,9 @@
     ignorePunctuation: true,
   });
   const filterDefinitions = [
-    ["categoria", "Categoria"],
-    ["genere", "Gènere"],
-    ["editorial", "Editorial"],
-    ["autor", "Autor"],
-    ["estat", "Estat"],
     ["idioma", "Idioma"],
+    ["estat", "Estat"],
     ["valoracio", "Valoració"],
-    ["mida", "Mida"],
-    ["tags", "Etiquetes"],
   ];
   const fieldLabels = {
     titol: "Títol",
@@ -59,8 +59,12 @@
   let suppressClick = false;
   let drag = null;
   let pinch = null;
+  let lastBookCard = null;
+  let lastBookId = null;
+  let modalEdited = false;
+  let userHasMovedView = false;
+  const filterPanelStates = [];
   const pointers = new Map();
-  const mobileQuery = window.matchMedia("(max-width: 760px)");
 
   function valueText(value) {
     if (value === null || value === undefined || value === "") return "";
@@ -71,6 +75,13 @@
 
   function normalized(value) {
     return valueText(value).trim().toLocaleLowerCase("ca");
+  }
+
+  function displayFilterValue(key, text) {
+    if (key === "estat" && text) {
+      return text.charAt(0).toLocaleUpperCase("ca") + text.slice(1);
+    }
+    return text;
   }
 
   function titleOf(book) {
@@ -116,47 +127,110 @@
     return value === null || value === undefined || value === "" ? [] : [value];
   }
 
-  function makeFilterControls() {
-    filterControls.replaceChildren();
-    for (const [key, label] of filterDefinitions) {
-      const values = new Map();
+  function positionPopover(state) {
+    if (!header || !state.popover) return;
+    const headerBottom = header.getBoundingClientRect().bottom;
+    state.popover.style.setProperty("--popover-top", `${Math.round(headerBottom + 8)}px`);
+  }
+
+  function syncFilterPanels() {
+    for (const state of filterPanelStates) {
+      const selected = activeFilters[state.key] || "";
+      state.labelEl.textContent = selected ? state.labels.get(selected) || state.defaultLabel : state.defaultLabel;
+      state.panel.classList.toggle("is-active", Boolean(selected));
+      state.panel.setAttribute("aria-label", selected ? `${state.defaultLabel}: ${state.labelEl.textContent}` : state.defaultLabel);
+      state.popover.querySelectorAll('input[type="radio"]').forEach((input) => {
+        input.checked = input.value === selected;
+      });
+    }
+  }
+
+  function makeFilterPanels() {
+    for (const panel of filterPanels) {
+      const key = panel.dataset.filter;
+      const definition = filterDefinitions.find(([filterKey]) => filterKey === key);
+      if (!definition) continue;
+      const [, defaultLabel] = definition;
+      const labelEl = panel.querySelector(".filter-label");
+      const popover = panel.querySelector(".filter-popover");
+      if (!labelEl || !popover) continue;
+
+      const labels = new Map();
       for (const book of books) {
         for (const value of fieldValues(book, key)) {
           const text = valueText(value).trim();
-          if (text) values.set(normalized(text), text);
+          if (text) labels.set(normalized(text), displayFilterValue(key, text));
         }
       }
 
-      const wrapper = document.createElement("label");
-      wrapper.className = "filter-field";
-      wrapper.append(document.createTextNode(label));
+      const sortedLabels = [...labels.entries()].sort((a, b) => collator.compare(a[1], b[1]));
+      const state = {
+        panel,
+        key,
+        popover,
+        labelEl,
+        defaultLabel,
+        labels,
+        labelsEl: null,
+      };
+      filterPanelStates.push(state);
 
-      const select = document.createElement("select");
-      select.dataset.filter = key;
-      select.setAttribute("aria-label", `Filtra per ${label.toLocaleLowerCase("ca")}`);
-      const allOption = document.createElement("option");
-      allOption.value = "";
-      allOption.textContent = "Tots";
-      select.append(allOption);
+      popover.replaceChildren();
 
-      [...values.entries()]
-        .sort((a, b) => collator.compare(a[1], b[1]))
-        .forEach(([value, text]) => {
-          const option = document.createElement("option");
-          option.value = value;
-          option.textContent = text;
-          select.append(option);
-        });
-
-      select.addEventListener("change", () => {
-        if (select.value) activeFilters[key] = select.value;
-        else delete activeFilters[key];
+      const heading = document.createElement("div");
+      heading.className = "filter-heading";
+      const title = document.createElement("strong");
+      title.textContent = defaultLabel;
+      const clearButton = document.createElement("button");
+      clearButton.type = "button";
+      clearButton.className = "text-button";
+      clearButton.textContent = "Neteja";
+      clearButton.addEventListener("click", () => {
+        delete activeFilters[key];
+        syncFilterPanels();
         renderBooks();
-        requestAnimationFrame(fitShelves);
+        requestAnimationFrame(setInitialView);
+        panel.open = false;
       });
+      heading.append(title, clearButton);
 
-      wrapper.append(select);
-      filterControls.append(wrapper);
+      const options = document.createElement("div");
+      options.className = "filter-options";
+      options.setAttribute("role", "radiogroup");
+      options.setAttribute("aria-label", `Filtra per ${defaultLabel.toLocaleLowerCase("ca")}`);
+
+      const choices = [["", "Tots"], ...sortedLabels];
+      for (const [value, text] of choices) {
+        const option = document.createElement("label");
+        option.className = "filter-option";
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = `filter-${key}`;
+        input.value = value;
+        input.checked = (activeFilters[key] || "") === value;
+        input.addEventListener("change", () => {
+          if (input.checked && input.value) activeFilters[key] = input.value;
+          else delete activeFilters[key];
+          syncFilterPanels();
+          renderBooks();
+          requestAnimationFrame(setInitialView);
+          panel.open = false;
+        });
+        const textNode = document.createElement("span");
+        textNode.textContent = text;
+        option.append(input, textNode);
+        options.append(option);
+      }
+
+      popover.append(heading, options);
+
+      panel.addEventListener("toggle", () => {
+        if (!panel.open) return;
+        for (const other of filterPanels) {
+          if (other !== panel && other.open) other.open = false;
+        }
+        positionPopover(state);
+      });
     }
   }
 
@@ -177,19 +251,39 @@
   function coverElement(book, className = "book-cover") {
     const cover = document.createElement("span");
     cover.className = className;
+    const placeholderClass = className === "dialog-cover" ? "dialog-placeholder" : "cover-placeholder";
+
+    const addPlaceholder = () => {
+      const placeholder = document.createElement("span");
+      placeholder.className = placeholderClass;
+      placeholder.textContent = titleOf(book);
+      cover.replaceChildren(placeholder);
+    };
 
     if (book.cover) {
       const image = document.createElement("img");
       image.src = book.cover;
       image.alt = `Coberta de ${titleOf(book)}`;
       image.loading = "lazy";
+      image.decoding = "async";
       image.draggable = false;
+      if (book.coverWidth > 0 && book.coverHeight > 0) {
+        image.width = book.coverWidth;
+        image.height = book.coverHeight;
+      }
+      image.addEventListener(
+        "error",
+        () => {
+          addPlaceholder();
+          if (className === "book-cover" && !userHasMovedView) {
+            requestAnimationFrame(setInitialView);
+          }
+        },
+        { once: true },
+      );
       cover.append(image);
     } else {
-      const placeholder = document.createElement("span");
-      placeholder.className = className === "dialog-cover" ? "dialog-placeholder" : "cover-placeholder";
-      placeholder.textContent = titleOf(book);
-      cover.append(placeholder);
+      addPlaceholder();
     }
 
     return cover;
@@ -222,8 +316,8 @@
       .sort(compareBooks);
 
     shelves.replaceChildren();
+    shelves.classList.toggle("has-books", visibleBooks.length > 0);
     if (!visibleBooks.length) {
-      shelves.style.setProperty("--shelf-columns", mobileQuery.matches ? "10" : "18");
       const empty = document.createElement("p");
       empty.className = "empty-state";
       empty.textContent = "No s'han trobat llibres amb aquests criteris.";
@@ -233,12 +327,13 @@
       return;
     }
 
-    const columns = mobileQuery.matches ? 10 : 18;
-    shelves.style.setProperty("--shelf-columns", String(columns));
     const fragment = document.createDocumentFragment();
-    for (let index = 0; index < visibleBooks.length; index += columns) {
+    for (let index = 0; index < visibleBooks.length; index += BOOKS_PER_SHELF) {
       fragment.append(
-        makeShelfRow(visibleBooks.slice(index, index + columns), Math.floor(index / columns) + 1),
+        makeShelfRow(
+          visibleBooks.slice(index, index + BOOKS_PER_SHELF),
+          Math.floor(index / BOOKS_PER_SHELF) + 1,
+        ),
       );
     }
     shelves.append(fragment);
@@ -265,8 +360,24 @@
         : Math.min(0, Math.max(rect.height - scaledHeight, panY));
   }
 
+  function minScale() {
+    const rect = viewport.getBoundingClientRect();
+    const worldWidth = world.scrollWidth;
+    if (!worldWidth || !rect.width) return 0.22;
+    // No es pot allunyar més enllà d'encaixar l'ample sencer de la filera.
+    return Math.min(1, rect.width / worldWidth);
+  }
+
+  function maxScale() {
+    const rect = viewport.getBoundingClientRect();
+    const worldWidth = world.scrollWidth;
+    if (!worldWidth || !rect.width) return 2.2;
+    // Si hi ha poques fileres, permet encaixar igualment tot l'ample.
+    return Math.max(2.2, rect.width / worldWidth);
+  }
+
   function clampScale(nextScale) {
-    return Math.max(0.22, Math.min(2.2, nextScale));
+    return Math.max(minScale(), Math.min(maxScale(), nextScale));
   }
 
   function zoomAt(nextScale, clientX, clientY) {
@@ -281,40 +392,249 @@
     updateWorld();
   }
 
-  function fitShelves() {
+  function centerEmptyState() {
+    const rect = viewport.getBoundingClientRect();
+    scale = 1;
+    panX = (rect.width - world.scrollWidth) / 2;
+    panY = (rect.height - world.scrollHeight) / 2;
+    updateWorld();
+  }
+
+  function fitShelfWidth(preserveVerticalCenter = true) {
+    const rect = viewport.getBoundingClientRect();
+    const worldWidth = world.scrollWidth;
+    if (!worldWidth || !world.scrollHeight) return;
+    const rows = [...shelves.querySelectorAll(".shelf-row")];
+    if (!rows.length) {
+      centerEmptyState();
+      return;
+    }
+    const previousCenterWorldY = (rect.height / 2 - panY) / scale;
+    scale = clampScale(rect.width / worldWidth);
+    panX = (rect.width - worldWidth * scale) / 2;
+    if (preserveVerticalCenter) {
+      panY = rect.height / 2 - previousCenterWorldY * scale;
+    } else {
+      const centerRow = rows[Math.floor(rows.length / 2)];
+      const rowCenterY = centerRow.offsetTop + centerRow.offsetHeight / 2;
+      panY = rect.height / 2 - rowCenterY * scale;
+    }
+    updateWorld();
+  }
+
+  function isMobileView() {
+    return window.matchMedia("(max-width: 700px)").matches;
+  }
+
+  // A mòbil, la vista inicial encaixa tot l'ample vertical (de la primera a l'última balda).
+  function fitShelfHeight() {
     const rect = viewport.getBoundingClientRect();
     const worldWidth = world.scrollWidth;
     const worldHeight = world.scrollHeight;
     if (!worldWidth || !worldHeight) return;
-    scale = clampScale(
-      Math.min((rect.width - 48) / worldWidth, (rect.height - 70) / worldHeight),
-    );
+    if (!shelves.querySelector(".shelf-row")) {
+      centerEmptyState();
+      return;
+    }
+    scale = clampScale(rect.height / worldHeight);
     panX = (rect.width - worldWidth * scale) / 2;
     panY = (rect.height - worldHeight * scale) / 2;
     updateWorld();
   }
 
+  // Vista per defecte: ample sencer a escriptori i total vertical a mòbil.
   function setInitialView() {
-    const rect = viewport.getBoundingClientRect();
-    const rows = [...shelves.querySelectorAll(".shelf-row")];
-    if (!rows.length) {
-      fitShelves();
-      return;
+    if (isMobileView()) {
+      fitShelfHeight();
+    } else {
+      fitShelfWidth(false);
     }
-    const rowGap = Number.parseFloat(getComputedStyle(shelves).rowGap) || 0;
-    const rowPitch =
-      rows.length > 1
-        ? rows[1].offsetTop - rows[0].offsetTop
-        : rows[0].offsetHeight + rowGap;
-    scale = clampScale(rect.height / (2 * rowPitch));
-    const centerRow = rows[Math.floor(rows.length / 2)];
-    const rowCenterY = centerRow.offsetTop + centerRow.offsetHeight / 2;
-    panX = (rect.width - world.scrollWidth * scale) / 2;
-    panY = rect.height / 2 - rowCenterY * scale;
-    updateWorld();
   }
 
-  function openBook(book) {
+  const statusColors = {
+    abandonat: "#b0584f",
+    llegint: "#3f8ea6",
+    llegit: "#5a8f5a",
+    pendent: "#b58b3a",
+  };
+
+  function statusEditor(book, currentValue) {
+    const current = valueText(currentValue).trim();
+    const values = new Map();
+    for (const item of books) {
+      const text = valueText(item.fields.estat).trim();
+      if (text) {
+        values.set(normalized(text), {
+          value: text,
+          label: displayFilterValue("estat", text),
+        });
+      }
+    }
+    if (current && !values.has(normalized(current))) {
+      values.set(normalized(current), {
+        value: current,
+        label: displayFilterValue("estat", current),
+      });
+    }
+
+    const options = [...values.values()].sort((a, b) => collator.compare(a.label, b.label));
+    const group = document.createElement("div");
+    group.className = "status-editor";
+    group.setAttribute("role", "radiogroup");
+    group.setAttribute("aria-label", `Estat de ${titleOf(book)}`);
+    const buttons = [];
+
+    function update() {
+      const active = normalized(book.fields.estat);
+      for (const button of buttons) {
+        const isActive = normalized(button.dataset.value) === active;
+        button.classList.toggle("is-active", isActive);
+        button.setAttribute("aria-checked", String(isActive));
+        button.tabIndex = isActive || (!active && button === buttons[0]) ? 0 : -1;
+      }
+    }
+
+    if (!options.length) {
+      const empty = document.createElement("span");
+      empty.textContent = "—";
+      group.append(empty);
+      return group;
+    }
+
+    for (const option of options) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "status-option";
+      button.dataset.value = option.value;
+      button.setAttribute("role", "radio");
+      button.style.setProperty(
+        "--status-color",
+        statusColors[normalized(option.value)] || "#888888",
+      );
+      const dot = document.createElement("span");
+      dot.className = "status-dot";
+      dot.setAttribute("aria-hidden", "true");
+      const label = document.createElement("span");
+      label.textContent = option.label;
+      button.append(dot, label);
+      button.addEventListener("click", () => {
+        book.fields.estat = option.value;
+        modalEdited = true;
+        update();
+      });
+      button.addEventListener("keydown", (event) => {
+        const direction =
+          event.key === "ArrowRight" || event.key === "ArrowDown"
+            ? 1
+            : event.key === "ArrowLeft" || event.key === "ArrowUp"
+              ? -1
+              : 0;
+        if (!direction) return;
+        event.preventDefault();
+        const index = buttons.indexOf(button);
+        const next = buttons[(index + direction + buttons.length) % buttons.length];
+        book.fields.estat = next.dataset.value;
+        modalEdited = true;
+        update();
+        next.focus();
+      });
+      group.append(button);
+      buttons.push(button);
+    }
+    update();
+    return group;
+  }
+
+  function ratingEditor(book, currentValue) {
+    const current = valueText(currentValue).trim();
+    let rating = Number.parseInt(current, 10);
+    if (!Number.isFinite(rating)) rating = 0;
+    rating = Math.max(0, Math.min(5, rating));
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "rating-editor";
+    const group = document.createElement("div");
+    group.className = "star-rating";
+    group.setAttribute("role", "radiogroup");
+    group.setAttribute("aria-label", `Valoració de ${titleOf(book)}`);
+    const buttons = [];
+
+    function preview(value) {
+      buttons.forEach((button, index) => {
+        button.classList.toggle("is-preview", value > 0 && index < value);
+      });
+    }
+
+    function update() {
+      preview(0);
+      buttons.forEach((button, index) => {
+        button.classList.toggle("is-filled", index < rating);
+        button.setAttribute("aria-checked", String(index + 1 === rating));
+        button.tabIndex = index + 1 === rating || (rating === 0 && index === 0) ? 0 : -1;
+      });
+      clearButton.disabled = rating === 0;
+    }
+
+    for (let value = 1; value <= 5; value += 1) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "star-button";
+      button.setAttribute("role", "radio");
+      button.setAttribute("aria-label", `${value} ${value === 1 ? "estrella" : "estrelles"}`);
+      button.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.3 6.1 20.5l1.3-6.5L2.5 9.4l6.6-.8z"/></svg>';
+      button.addEventListener("click", () => {
+        rating = value;
+        book.fields.valoracio = String(value);
+        modalEdited = true;
+        update();
+      });
+      button.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "mouse") preview(value);
+      });
+      button.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+        event.preventDefault();
+        const next = Math.max(1, Math.min(5, rating + (event.key === "ArrowRight" ? 1 : -1)));
+        rating = next;
+        book.fields.valoracio = String(next);
+        modalEdited = true;
+        update();
+        buttons[next - 1]?.focus();
+      });
+      group.append(button);
+      buttons.push(button);
+    }
+    group.addEventListener("pointerleave", () => preview(0));
+
+    const clearButton = document.createElement("button");
+    clearButton.type = "button";
+    clearButton.className = "rating-clear";
+    clearButton.textContent = "×";
+    clearButton.setAttribute("aria-label", "Posa la valoració a 0");
+    clearButton.title = "Valoració 0";
+    clearButton.addEventListener("click", () => {
+      rating = 0;
+      book.fields.valoracio = "0";
+      modalEdited = true;
+      update();
+    });
+
+    wrapper.append(group, clearButton);
+    update();
+    return wrapper;
+  }
+
+  function fieldEditor(book, key, currentValue) {
+    return key === "valoracio"
+      ? ratingEditor(book, currentValue)
+      : statusEditor(book, currentValue);
+  }
+
+  function openBook(book, card) {
+    lastBookCard = card || null;
+    lastBookId = book.id;
+    modalEdited = false;
     dialogContent.replaceChildren();
     const layout = document.createElement("div");
     layout.className = "dialog-layout";
@@ -329,22 +649,22 @@
 
     const fields = document.createElement("dl");
     fields.className = "book-fields";
-    const entries = Object.entries(book.fields);
-    for (const [key, value] of entries) {
+    const hiddenFields = new Set(["titol", "mida", "portada", "publicar", "tags"]);
+    const editableFields = new Set(["estat", "valoracio"]);
+    const orderedKeys = [
+      ...new Set([...book.fieldOrder, ...Object.keys(book.fields)]),
+    ].filter((key) => !hiddenFields.has(key) && key in book.fields);
+    for (const key of orderedKeys) {
+      const value = book.fields[key];
       const term = document.createElement("dt");
       term.textContent = fieldLabels[key] || key;
+      if (key === "valoracio") term.classList.add("field-term-rating");
       const definition = document.createElement("dd");
-      if (key === "portada" && book.cover) {
-        const link = document.createElement("a");
-        link.href = book.cover;
-        link.target = "_blank";
-        link.rel = "noreferrer";
-        link.textContent = valueText(value);
-        definition.append(link);
-      } else if (key === "tags" && Array.isArray(value) && value.length === 0) {
-        definition.textContent = "Cap etiqueta";
+      if (editableFields.has(key)) {
+        definition.append(fieldEditor(book, key, value));
       } else {
-        definition.textContent = valueText(value) || "—";
+        const text = valueText(value);
+        definition.textContent = text || "—";
       }
       fields.append(term, definition);
     }
@@ -355,24 +675,35 @@
     if (!dialog.open) dialog.showModal();
   }
 
-  function resetFilters() {
+  function resetLibrary() {
     activeFilters = {};
-    filterControls.querySelectorAll("select").forEach((select) => {
-      select.value = "";
-    });
     searchInput.value = "";
+    sortMode = "default";
+    sortSelect.value = "default";
+    if (sortLabel) sortLabel.textContent = "Ordenar";
+    for (const panel of filterPanels) {
+      if (panel.open) panel.open = false;
+    }
+    syncFilterPanels();
     renderBooks();
+    requestAnimationFrame(setInitialView);
   }
 
   searchInput.addEventListener("input", () => {
     renderBooks();
-    requestAnimationFrame(fitShelves);
+    requestAnimationFrame(setInitialView);
   });
+
+  document.querySelector("#reset-all").addEventListener("click", resetLibrary);
+
   sortSelect.addEventListener("change", () => {
     sortMode = sortSelect.value;
+    const selected = sortSelect.selectedOptions[0];
+    if (sortLabel && selected) sortLabel.textContent = selected.dataset.label || "Ordenar";
     renderBooks();
+    requestAnimationFrame(setInitialView);
   });
-  document.querySelector("#reset-filters").addEventListener("click", resetFilters);
+
   shelves.addEventListener("click", (event) => {
     const card = event.target.closest(".book-card");
     if (!card) return;
@@ -382,31 +713,47 @@
       return;
     }
     const book = books.find((item) => item.id === card.dataset.bookId);
-    if (book) openBook(book);
+    if (book) openBook(book, card);
   });
+
   dialogClose.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
   dialog.addEventListener("close", () => {
-    const active = document.activeElement;
-    if (active && active.matches(".book-card")) active.focus();
+    if (modalEdited) {
+      modalEdited = false;
+      renderBooks();
+      requestAnimationFrame(setInitialView);
+    }
+    const card =
+      (lastBookCard && lastBookCard.isConnected && lastBookCard) ||
+      (lastBookId ? shelves.querySelector(`.book-card[data-book-id="${CSS.escape(lastBookId)}"]`) : null);
+    if (card) card.focus();
+    lastBookCard = null;
+    lastBookId = null;
   });
 
   document.querySelector("#zoom-in").addEventListener("click", () => {
+    userHasMovedView = true;
     const rect = viewport.getBoundingClientRect();
     zoomAt(scale * 1.2, rect.left + rect.width / 2, rect.top + rect.height / 2);
   });
   document.querySelector("#zoom-out").addEventListener("click", () => {
+    userHasMovedView = true;
     const rect = viewport.getBoundingClientRect();
     zoomAt(scale / 1.2, rect.left + rect.width / 2, rect.top + rect.height / 2);
   });
-  document.querySelector("#zoom-fit").addEventListener("click", fitShelves);
+  document.querySelector("#zoom-fit").addEventListener("click", () => {
+    userHasMovedView = true;
+    fitShelfWidth();
+  });
 
   viewport.addEventListener(
     "wheel",
     (event) => {
       event.preventDefault();
+      userHasMovedView = true;
       if (event.ctrlKey || event.metaKey) {
         zoomAt(scale * (event.deltaY < 0 ? 1.08 : 1 / 1.08), event.clientX, event.clientY);
       } else {
@@ -421,6 +768,7 @@
   viewport.addEventListener("pointerdown", (event) => {
     if (event.button !== undefined && event.button !== 0) return;
     if (event.target.closest?.(".zoom-controls")) return;
+    userHasMovedView = true;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     const captureTarget = event.target.closest?.(".book-card") || viewport;
     captureTarget.setPointerCapture(event.pointerId);
@@ -524,36 +872,56 @@
     else if (event.key === "ArrowUp") panY += step;
     else if (event.key === "ArrowDown") panY -= step;
     else if (event.key === "+" || event.key === "=") {
+      userHasMovedView = true;
       const rect = viewport.getBoundingClientRect();
       zoomAt(scale * 1.15, rect.left + rect.width / 2, rect.top + rect.height / 2);
       event.preventDefault();
       return;
     } else if (event.key === "-") {
+      userHasMovedView = true;
       const rect = viewport.getBoundingClientRect();
       zoomAt(scale / 1.15, rect.left + rect.width / 2, rect.top + rect.height / 2);
       event.preventDefault();
       return;
     } else if (event.key === "0") {
-      fitShelves();
+      userHasMovedView = true;
+      setInitialView();
       event.preventDefault();
       return;
     } else {
       return;
     }
+    userHasMovedView = true;
     updateWorld();
     event.preventDefault();
   });
 
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && dialog.open) dialog.close();
+  document.addEventListener("pointerdown", (event) => {
+    if (event.target.closest?.(".filter-panel")) return;
+    for (const panel of filterPanels) {
+      if (panel.open) panel.open = false;
+    }
   });
 
-  makeFilterControls();
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const openPanel = filterPanels.find((panel) => panel.open);
+    if (openPanel) {
+      openPanel.open = false;
+      openPanel.querySelector("summary")?.focus();
+      return;
+    }
+    if (dialog.open) dialog.close();
+  });
+
+  makeFilterPanels();
+  syncFilterPanels();
   renderBooks();
   requestAnimationFrame(setInitialView);
-  mobileQuery.addEventListener("change", () => {
-    renderBooks();
+  window.addEventListener("resize", () => {
+    for (const state of filterPanelStates) {
+      if (state.panel.open) positionPopover(state);
+    }
     requestAnimationFrame(setInitialView);
   });
-  window.addEventListener("resize", () => requestAnimationFrame(setInitialView));
 })();

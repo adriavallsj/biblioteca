@@ -2,7 +2,17 @@
 {{ range where site.RegularPages "Section" "llibres" }}
   {{ if and .Params.publicar (ne .File.BaseFileName "prova") }}
     {{ $cover := "" }}
-    {{ with .Params.portada }}{{ $cover = . | relURL }}{{ end }}
+    {{ $coverWidth := 0 }}
+    {{ $coverHeight := 0 }}
+    {{ with .Params.portada }}
+      {{ $cover = . | relURL }}
+      {{ with resources.Get . }}
+        {{ if and (eq .ResourceType "image") .Width .Height }}
+          {{ $coverWidth = .Width }}
+          {{ $coverHeight = .Height }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
     {{ $fields := dict
       "titol" .Params.titol
       "autor" .Params.autor
@@ -17,7 +27,25 @@
       "tags" (.Params.tags | default (slice))
       "publicar" .Params.publicar
     }}
-    {{ $books = $books | append (dict "id" .File.BaseFileName "fields" $fields "cover" $cover) }}
+    {{/* Ordre de les propietats tal com apareixen al front matter */}}
+    {{ $fieldOrder := slice }}
+    {{ $filePath := .File.Path }}
+    {{ with readFile (printf "content/%s" $filePath) }}
+      {{ $front := index (split . "---") 1 }}
+      {{ range split $front "\n" }}
+        {{ if findRE "^[A-Za-z_][A-Za-z0-9_]*:" . }}
+          {{ $fieldOrder = $fieldOrder | append (replaceRE ":.*$" "" .) }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+    {{ $books = $books | append (dict
+      "id" .File.BaseFileName
+      "fields" $fields
+      "fieldOrder" $fieldOrder
+      "cover" $cover
+      "coverWidth" $coverWidth
+      "coverHeight" $coverHeight
+    ) }}
   {{ end }}
 {{ end }}
 <!doctype html>
@@ -25,62 +53,84 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#eee9dc">
+    <meta name="theme-color" content="#333333">
     <meta name="description" content="Una prestatgeria visual per explorar la meva biblioteca personal.">
     <title>{{ site.Title }}</title>
+    <link rel="preload" href="{{ "fonts/PTMono-Regular.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ "fonts/PTSerif-Italic.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ "css/shelf.css" | relURL }}">
   </head>
   <body>
     <header class="site-header" aria-label="Navegació de la biblioteca">
-      <details id="library-navigation" class="library-navigation">
-        <summary class="nav-toggle">
-          <span class="visually-hidden">Obre el menú de cerca i filtres</span>
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
-        </summary>
-        <section class="library-tools" aria-label="Cerca, ordenació i filtres">
-          <div class="primary-controls">
-            <label class="search-control">
-              <span class="visually-hidden">Cerca llibres</span>
-              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
-              <input id="search" type="search" placeholder="Cerca per títol, autor, editorial..." autocomplete="off">
-            </label>
-            <label class="sort-control">
-              <span>Ordena</span>
-              <select id="sort">
-                <option value="default">Editorial · autor · títol</option>
-                <option value="titol">Títol A–Z</option>
-                <option value="autor">Autor A–Z</option>
-                <option value="editorial">Editorial A–Z</option>
-                <option value="genere">Gènere A–Z</option>
-              </select>
-            </label>
-            <details class="filter-panel">
-              <summary><span aria-hidden="true">☷</span> Filtres</summary>
-              <div class="filter-popover">
-                <div class="filter-heading">
-                  <strong>Filtra la biblioteca</strong>
-                  <button id="reset-filters" class="text-button" type="button">Neteja</button>
-                </div>
-                <div id="filter-controls" class="filter-controls"></div>
-              </div>
-            </details>
-          </div>
-          <p id="result-count" class="result-count" aria-live="polite"></p>
-        </section>
-      </details>
+      <div class="header-inner">
+        <label class="search-control">
+          <span class="visually-hidden">Cerca llibres</span>
+          <input id="search" type="search" placeholder="Buscar" autocomplete="off">
+        </label>
+
+        <div class="primary-controls" aria-label="Ordenació i filtres">
+          <label class="sort-control control-pill">
+            <span class="visually-hidden">Ordena la biblioteca</span>
+            <select id="sort">
+              <option value="default" data-label="Ordenar">Per defecte</option>
+              <option value="titol" data-label="Títol">Títol A–Z</option>
+              <option value="autor" data-label="Autor">Autor A–Z</option>
+              <option value="editorial" data-label="Editorial">Editorial A–Z</option>
+              <option value="genere" data-label="Gènere">Gènere A–Z</option>
+            </select>
+            <span id="sort-label" class="control-label" aria-hidden="true">Ordenar</span>
+            <svg class="control-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v15m-5-5 5 5 5-5"></path></svg>
+          </label>
+
+          <details class="filter-panel control-pill" data-filter="idioma">
+            <summary>
+              <span class="filter-label">Idioma</span>
+              <svg class="control-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+            </summary>
+            <div id="filter-idioma" class="filter-popover"></div>
+          </details>
+
+          <details class="filter-panel control-pill" data-filter="estat">
+            <summary>
+              <span class="filter-label">Estat</span>
+              <svg class="control-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+            </summary>
+            <div id="filter-estat" class="filter-popover"></div>
+          </details>
+
+          <details class="filter-panel control-pill" data-filter="valoracio">
+            <summary>
+              <span class="filter-label">Valoració</span>
+              <svg class="control-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+            </summary>
+            <div id="filter-valoracio" class="filter-popover"></div>
+          </details>
+        </div>
+
+        <button id="reset-all" class="reset-control control-pill" type="button">Restablir</button>
+
+        <a class="site-title" href="{{ "/" | relURL }}" aria-label="Biblioteca, torna a l'inici">Biblioteca.</a>
+      </div>
     </header>
 
-    <main>
-      <section id="library-viewport" class="library-viewport" aria-label="Prestatgeria de llibres" tabindex="0">
+    <main class="library-main">
+      <section id="library-viewport" class="library-viewport" aria-label="Prestatgeria de llibres" aria-describedby="library-help" tabindex="0">
         <div id="library-world" class="library-world">
           <div id="shelves" class="shelves"></div>
         </div>
-        <div class="zoom-controls" aria-label="Controls de visualització">
-          <button type="button" id="zoom-in" aria-label="Apropa">+</button>
-          <button type="button" id="zoom-out" aria-label="Allunya">−</button>
-          <button type="button" id="zoom-fit" aria-label="Enquadra la prestatgeria">⤢</button>
+        <div class="zoom-controls" role="group" aria-label="Controls de visualització">
+          <button type="button" id="zoom-in" aria-label="Apropa">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+          </button>
+          <button type="button" id="zoom-out" aria-label="Allunya">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"></path></svg>
+          </button>
+          <button type="button" id="zoom-fit" aria-label="Enquadra tota la prestatgeria">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"></path></svg>
+          </button>
         </div>
-        <p class="pan-hint">Arrossega per explorar · clica una coberta per veure'n la fitxa</p>
+        <p id="library-help" class="visually-hidden">Arrossega per explorar la prestatgeria. Fes clic en una coberta per veure'n la fitxa. Amb el teclat, fes servir les fletxes per desplaçar-te i més i menys per ampliar o reduir.</p>
+        <p id="result-count" class="visually-hidden" aria-live="polite"></p>
       </section>
     </main>
 
