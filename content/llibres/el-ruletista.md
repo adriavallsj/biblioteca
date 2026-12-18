@@ -8,7 +8,7 @@ idioma: Castellà
 valoracio: "3"
 estat: llegit
 portada: portades/ruletista.jpg
-mida: "mitjà"
+mida: petit
 tags:
   - nouvelle
 publicar: true

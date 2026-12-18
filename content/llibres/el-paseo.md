@@ -8,7 +8,7 @@ idioma: Castellà
 valoracio: "0"
 estat: llegint
 portada: portades/paseo.jpg
-mida: "mitjà"
+mida: petit
 tags:
   - nouvelle
 publicar: true
