@@ -8,7 +8,7 @@ idioma: Anglès
 valoracio: "0"
 estat: pendent
 portada: portades/chess.jpeg
-mida: "mitjà"
+mida: petit
 tags:
   - nouvelle
 publicar: true
