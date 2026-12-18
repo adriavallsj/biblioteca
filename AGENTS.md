@@ -43,7 +43,6 @@ No eliminar, renombrar ni normalitzar camps o valors de les fitxes en bloc sense
 - Cercar i filtrar independentment de l'ordenació, emprant els camps del front matter.
 - La navegació funciona com un mapa: arrossegar desplaça la prestatgeria; un clic senzill obre la fitxa. En mòbil, permetre arrossegament i zoom amb gestos.
 - Oferir controls de zoom accessibles, i una manera de moure's amb el teclat.
-- La capçalera no mostra el nom del lloc: només conté un menú hamburger per obrir la navegació de cerca i filtres, plegat per defecte.
 - Fer que la prestatgeria, els controls i la modal siguin còmodes també en pantalles petites.
 - La web és estàtica: no implementar escriptura de fitxes, canvis d'estat ni valoracions des de la web per ara. L'edició és a Obsidian i se sincronitza amb Git.
 - No escollir ni afegir un tema, framework o dependència de disseny sense necessitat o acord.
