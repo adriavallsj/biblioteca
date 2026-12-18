@@ -447,7 +447,11 @@ summary {
 }
 
 .book-card[data-size="gran"] {
-  width: 350px;
+  width: 330px;
+}
+
+.book-card[data-size="extragran"] {
+  width: 360px;
 }
 
 .book-cover {

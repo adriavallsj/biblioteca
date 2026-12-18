@@ -8,7 +8,7 @@ idioma: Català
 valoracio: "3"
 estat: llegit
 portada: portades/filla.png
-mida: gran
+mida: extragran
 tags: []
 publicar: true
 ---

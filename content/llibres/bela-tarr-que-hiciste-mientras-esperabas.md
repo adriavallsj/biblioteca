@@ -8,7 +8,7 @@ idioma: Castellà
 valoracio: "5"
 estat: llegit
 portada: portades/bela.jpg
-mida: gran
+mida: extragran
 tags: []
 publicar: true
 ---

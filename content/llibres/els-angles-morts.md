@@ -8,7 +8,7 @@ idioma: Català
 valoracio: "0"
 estat: pendent
 portada: portades/angles.jpg
-mida: "mitjà"
+mida: gran
 tags:
 publicar: true
 ---
