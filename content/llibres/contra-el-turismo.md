@@ -8,7 +8,7 @@ idioma: Castellà
 valoracio: "4"
 estat: llegit
 portada: portades/turismo.jpg
-mida: "mitjà"
+mida: petit
 tags:
   - entrevistes
 publicar: true

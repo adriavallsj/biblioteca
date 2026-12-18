@@ -8,7 +8,7 @@ idioma: Castellà
 valoracio: "4"
 estat: abandonat
 portada: portades/cripta.png
-mida: "mitjà"
+mida: petit
 tags:
   - contes
 publicar: true

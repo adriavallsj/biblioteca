@@ -8,7 +8,7 @@ idioma: Castellà
 valoracio: "2"
 estat: llegit
 portada: portades/dioses.jpg
-mida: "mitjà"
+mida: petit
 tags:
   - nouvelle
 publicar: true

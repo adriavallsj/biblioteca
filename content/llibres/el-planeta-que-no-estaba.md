@@ -8,7 +8,7 @@ idioma: Castellà
 valoracio: "5"
 estat: llegit
 portada: portades/planeta.jpg
-mida: "mitjà"
+mida: petit
 tags:
   - ciència
 publicar: true
