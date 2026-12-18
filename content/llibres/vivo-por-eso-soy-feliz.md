@@ -8,7 +8,7 @@ idioma: Castellà
 valoracio: "3"
 estat: llegit
 portada: portades/conversaciones.jpg
-mida: "mitjà"
+mida: petit
 tags:
   - entrevistes
 publicar: true
