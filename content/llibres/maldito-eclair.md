@@ -8,7 +8,7 @@ idioma: Castellà
 valoracio: "4"
 estat: llegit
 portada: portades/eclair.png
-mida: mitjà
+mida: petit
 tags: []
 publicar: true
 ---

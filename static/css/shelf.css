@@ -439,7 +439,7 @@ summary {
 }
 
 .book-card[data-size="petit"] {
-  width: 260px;
+  width: 270px;
 }
 
 .book-card[data-size="mitjà"] {
@@ -447,7 +447,7 @@ summary {
 }
 
 .book-card[data-size="gran"] {
-  width: 360px;
+  width: 350px;
 }
 
 .book-cover {
