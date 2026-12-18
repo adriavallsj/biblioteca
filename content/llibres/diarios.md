@@ -8,7 +8,7 @@ idioma: Castellà
 valoracio: "4"
 estat: abandonat
 portada: portades/diarios.png
-mida: "mitjà"
+mida: gran
 tags:
   - diaris
 publicar: true
