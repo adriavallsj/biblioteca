@@ -221,7 +221,7 @@ Missatge centrat (`Cap llibre`) en Georgia, amplada màxima `30rem`, sense balde
 ### Do:
 - **Do** mantenir les cobertes sense cantonades arrodonides (`border-radius: 0`) i amb `height: auto`, respectant la seva proporció natural.
 - **Do** fer servir `#eeeeee` com a fons de la prestatgeria i de la fitxa modal.
-- **Do** mantenir 15 llibres per filera, `gap: 30px` i marges de `30px` a la primera i última coberta.
+- **Do** mantenir 15 llibres per filera, `gap: 40px` i marges de `40px` a la primera i última coberta.
 - **Do** conservar l'amplada mínima de `3330px` quan hi ha llibres, també després de filtrar o cercar.
 - **Do** mostrar els valors d'estat amb la inicial en majúscula, mantenint el valor original per filtrar.
 - **Do** mantenir el focus visible en gris fosc (`#555555`) sobre fons clar i blanc sobre la capçalera.
