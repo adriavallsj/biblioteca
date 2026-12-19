@@ -473,7 +473,7 @@ summary {
     linear-gradient(90deg, rgb(0 0 0 / 14%), transparent 10%),
     #d7c8ad;
   color: #5e4d3e;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "PT Serif", Georgia, "Times New Roman", serif;
   font-size: 1.05rem;
   line-height: 1.25;
   text-align: center;
@@ -497,7 +497,7 @@ summary {
   place-items: center;
   padding: 2rem;
   color: #444444;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "PT Serif", Georgia, "Times New Roman", serif;
   font-size: 1.25rem;
   text-align: center;
 }
@@ -621,7 +621,7 @@ summary {
   place-items: center;
   background: #d7c8ad;
   color: #5e4d3e;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "PT Serif", Georgia, "Times New Roman", serif;
   text-align: center;
 }
 
