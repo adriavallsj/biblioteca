@@ -675,6 +675,7 @@ summary {
   align-items: center;
   gap: 0.25rem;
   min-height: 2rem;
+  margin-left: -5px;
 }
 
 .star-rating {
