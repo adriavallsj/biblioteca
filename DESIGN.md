@@ -175,8 +175,8 @@ PT Mono dóna un to precís i de catàleg a tots els controls i propietats. PT S
 La profunditat ve dels llibres i de les baldes, no de capes decoratives. Els elements flotants (popovers, modal, controls de zoom) fan servir ombres suaus i fosques.
 
 **Shadow Vocabulary:**
-- **Coberta en repòs** (`4px 5px 10px rgb(0 0 0 / 28%)`): separa el llibre de la balda.
-- **Coberta hover/focus** (`8px 16px 24px rgb(0 0 0 / 38%)`): acompanya el salt de `translateY(-15px)`.
+- **Coberta en repòs** (`5px 5px 10px rgb(0 0 0 / 25%)`): separa el llibre de la balda.
+- **Coberta hover/focus** (`10px 15px 20px rgb(0 0 0 / 35%)`): acompanya el salt de `translateY(-15px)`.
 - **Botons de zoom** (`0 2px 6px rgb(0 0 0 / 22%)`): elevació mínima sobre la prestatgeria.
 - **Popover de filtre** (`0 1rem 2.5rem rgb(0 0 0 / 35%)`): separació del fons fosc.
 - **Modal** (`0 1.5rem 5rem rgb(20 16 11 / 35%)`), amb `backdrop-filter: blur(3px)` i fons `rgb(26 22 17 / 62%)`: aïlla la fitxa.

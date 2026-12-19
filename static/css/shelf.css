@@ -460,7 +460,7 @@ summary {
   overflow: hidden;
   border-radius: 0;
   background: #ccc;
-  box-shadow: 4px 5px 10px rgb(0 0 0 / 28%);
+  box-shadow: 5px 5px 10px rgb(0 0 0 / 25%);
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
@@ -490,7 +490,7 @@ summary {
 .book-card:hover .book-cover,
 .book-card:focus-visible .book-cover {
   transform: translateY(-15px);
-  box-shadow: 8px 16px 24px rgb(0 0 0 / 38%);
+  box-shadow: 10px 15px 20px rgb(0 0 0 / 35%);
 }
 
 .book-card:focus-visible {
