@@ -8,7 +8,7 @@ idioma: Castellà
 valoracio: "3"
 estat: llegit
 portada: portades/cintas.jpg
-mida: gran
+mida: mitjà
 tags: []
 publicar: true
 ---

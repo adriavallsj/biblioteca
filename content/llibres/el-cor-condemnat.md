@@ -8,7 +8,7 @@ idioma: Català
 valoracio: "3"
 estat: llegit
 portada: portades/cor.png
-mida: "mitjà"
+mida: mitjà
 tags: []
 publicar: true
 ---
