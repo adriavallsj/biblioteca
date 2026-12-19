@@ -8,7 +8,7 @@ idioma: Castellà
 valoracio: "4"
 estat: llegit
 portada: portades/miike.jpg
-mida: "mitjà"
+mida: gran
 tags:
   - sitges
 publicar: true

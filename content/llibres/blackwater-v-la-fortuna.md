@@ -8,7 +8,7 @@ idioma: Català
 valoracio: "3"
 estat: llegit
 portada: portades/bw5.png
-mida: "mitjà"
+mida: petit
 tags:
   - blackwater
   - saga
