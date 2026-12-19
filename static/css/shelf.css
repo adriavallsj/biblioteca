@@ -481,8 +481,8 @@ summary {
 
 .book-card:hover .book-cover,
 .book-card:focus-visible .book-cover {
-  transform: translateY(-15px);
-  box-shadow: 10px 15px 20px rgb(0 0 0 / 25%);
+  transform: perspective(600px) rotateX(4deg) translateY(-20px);
+  box-shadow: 10px 15px 20px rgb(0 0 0 / 35%);
 }
 
 .book-card:focus-visible {
