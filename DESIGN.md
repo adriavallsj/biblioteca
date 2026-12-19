@@ -173,7 +173,7 @@ La profunditat ve dels llibres i de les baldes, no de capes decoratives. Els ele
 
 **Shadow Vocabulary:**
 - **Coberta en repòs** (`5px 5px 10px rgb(0 0 0 / 25%)`): separa el llibre de la balda.
-- **Coberta hover/focus** (`10px 15px 20px rgb(0 0 0 / 35%)`): acompanya el salt de `translateY(-15px)`.
+- **Coberta hover/focus** (`10px 15px 20px rgb(0 0 0 / 35%)`): acompanya el moviment de `transform: perspective(600px) rotateX(5deg) rotateY(-5deg) translateY(-40px) scale(105%)`.
 - **Botons de zoom** (`0 2px 6px rgb(0 0 0 / 22%)`): elevació mínima sobre la prestatgeria.
 - **Popover de filtre** (`0 1rem 2.5rem rgb(0 0 0 / 25%)`): separació del fons fosc.
 - **Modal** (`0 1.5rem 5rem rgb(20 16 11 / 35%)`), amb `backdrop-filter: blur(3px)` i fons `rgb(26 22 17 / 62%)`: aïlla la fitxa.
