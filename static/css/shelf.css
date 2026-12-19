@@ -639,7 +639,7 @@ summary {
 }
 
 .dialog-details h2 {
-  margin-bottom: 1.5rem;
+  margin: 0 0 1.5rem;
   font-family: "PT Serif", Georgia, "Times New Roman", serif;
   font-size: clamp(1.35rem, 3.2vw, 1.8rem);
   font-style: italic;
