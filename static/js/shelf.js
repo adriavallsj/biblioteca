@@ -14,6 +14,9 @@
   const dialogContent = document.querySelector("#dialog-content");
   const dialogClose = document.querySelector("#dialog-close");
   const header = document.querySelector(".site-header");
+  const EDITOR_API = "https://biblioteca-editor-api.adriavallsj-biblioteca.workers.dev";
+  const SESSION_KEY = "biblioteca-editor-session";
+  const PENDING_BOOK_KEY = "biblioteca-editor-pending-book";
 
   if (!dataNode || !viewport || !world || !shelves) return;
 
@@ -62,9 +65,21 @@
   let lastBookCard = null;
   let lastBookId = null;
   let modalEdited = false;
+  let editorToken = null;
+  let editorLogin = "";
+  let editorAuthState = "checking";
+  let editorNotice = "";
+  let editorSavePending = false;
+  let editorStatusElement = null;
+  let editorAuthButton = null;
   let userHasMovedView = false;
   const filterPanelStates = [];
   const pointers = new Map();
+
+  const authCallback = consumeAuthCallback();
+  editorToken = authCallback.token || getSessionToken();
+  editorAuthState = editorToken ? "checking" : "anonymous";
+  editorNotice = authCallback.notice;
 
   function valueText(value) {
     if (value === null || value === undefined || value === "") return "";
@@ -505,6 +520,7 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "status-option";
+      button.classList.add("editor-control");
       button.dataset.value = option.value;
       button.setAttribute("role", "radio");
       button.style.setProperty(
@@ -518,9 +534,12 @@
       label.textContent = option.label;
       button.append(dot, label);
       button.addEventListener("click", () => {
+        if (editorAuthState !== "authenticated" || editorSavePending) return;
+        const previousValue = book.fields.estat;
+        if (String(previousValue ?? "") === option.value) return;
         book.fields.estat = option.value;
-        modalEdited = true;
         update();
+        void saveBookField(book, "estat", option.value, previousValue, update);
       });
       button.addEventListener("keydown", (event) => {
         const direction =
@@ -533,10 +552,13 @@
         event.preventDefault();
         const index = buttons.indexOf(button);
         const next = buttons[(index + direction + buttons.length) % buttons.length];
+        if (editorAuthState !== "authenticated" || editorSavePending) return;
+        const previousValue = book.fields.estat;
+        if (String(previousValue ?? "") === next.dataset.value) return;
         book.fields.estat = next.dataset.value;
-        modalEdited = true;
         update();
         next.focus();
+        void saveBookField(book, "estat", next.dataset.value, previousValue, update);
       });
       group.append(button);
       buttons.push(button);
@@ -572,35 +594,52 @@
         button.setAttribute("aria-checked", String(index + 1 === rating));
         button.tabIndex = index + 1 === rating || (rating === 0 && index === 0) ? 0 : -1;
       });
-      clearButton.disabled = rating === 0;
+      clearButton.dataset.rating = String(rating);
+      clearButton.disabled =
+        rating === 0 || editorAuthState !== "authenticated" || editorSavePending;
     }
 
     for (let value = 1; value <= 5; value += 1) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "star-button";
+      button.classList.add("editor-control");
       button.setAttribute("role", "radio");
       button.setAttribute("aria-label", `${value} ${value === 1 ? "estrella" : "estrelles"}`);
       button.innerHTML =
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.3 6.1 20.5l1.3-6.5L2.5 9.4l6.6-.8z"/></svg>';
       button.addEventListener("click", () => {
+        if (editorAuthState !== "authenticated" || editorSavePending) return;
+        const previousValue = book.fields.valoracio;
+        if (String(previousValue ?? "") === String(value)) return;
+        const previousRating = rating;
         rating = value;
         book.fields.valoracio = String(value);
-        modalEdited = true;
         update();
+        void saveBookField(book, "valoracio", String(value), previousValue, () => {
+          rating = previousRating;
+          update();
+        });
       });
       button.addEventListener("pointerenter", (event) => {
         if (event.pointerType === "mouse") preview(value);
       });
       button.addEventListener("keydown", (event) => {
         if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+        if (editorAuthState !== "authenticated" || editorSavePending) return;
         event.preventDefault();
         const next = Math.max(1, Math.min(5, rating + (event.key === "ArrowRight" ? 1 : -1)));
+        const previousValue = book.fields.valoracio;
+        if (String(previousValue ?? "") === String(next)) return;
+        const previousRating = rating;
         rating = next;
         book.fields.valoracio = String(next);
-        modalEdited = true;
         update();
         buttons[next - 1]?.focus();
+        void saveBookField(book, "valoracio", String(next), previousValue, () => {
+          rating = previousRating;
+          update();
+        });
       });
       group.append(button);
       buttons.push(button);
@@ -610,14 +649,21 @@
     const clearButton = document.createElement("button");
     clearButton.type = "button";
     clearButton.className = "rating-clear";
+    clearButton.classList.add("editor-control");
     clearButton.textContent = "×";
     clearButton.setAttribute("aria-label", "Posa la valoració a 0");
     clearButton.title = "Valoració 0";
     clearButton.addEventListener("click", () => {
+      if (editorAuthState !== "authenticated" || editorSavePending || rating === 0) return;
+      const previousValue = book.fields.valoracio;
+      const previousRating = rating;
       rating = 0;
       book.fields.valoracio = "0";
-      modalEdited = true;
       update();
+      void saveBookField(book, "valoracio", "0", previousValue, () => {
+        rating = previousRating;
+        update();
+      });
     });
 
     wrapper.append(group, clearButton);
@@ -631,10 +677,237 @@
       : statusEditor(book, currentValue);
   }
 
+  async function saveBookField(book, field, value, previousValue, rollback) {
+    if (editorAuthState !== "authenticated" || !editorToken || editorSavePending) return;
+    editorSavePending = true;
+    editorNotice = "Desant…";
+    refreshEditorAccess();
+
+    try {
+      const response = await fetch(`${EDITOR_API}/api/books/${encodeURIComponent(book.id)}`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${editorToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ field, value }),
+      });
+      const result = await response.json().catch(() => ({}));
+
+      if (response.status === 401) {
+        clearSessionToken();
+        editorToken = null;
+        editorLogin = "";
+        editorAuthState = "anonymous";
+        throw new Error("La sessió ha caducat. Torna a iniciar sessió.");
+      }
+      if (!response.ok || !result.saved) {
+        const error = new Error(result.error || "No s'ha pogut desar el canvi.");
+        error.status = response.status;
+        throw error;
+      }
+
+      modalEdited = true;
+      editorNotice = result.unchanged
+        ? "Aquest valor ja estava desat."
+        : "Desat a GitHub. La prestatgeria s’actualitzarà en uns instants.";
+    } catch (error) {
+      book.fields[field] = previousValue;
+      if (rollback) rollback();
+      editorNotice =
+        error instanceof TypeError
+          ? "No s’ha pogut connectar. Comprova la connexió i torna-ho a provar."
+          : error.message || "No s'ha pogut desar el canvi.";
+    } finally {
+      editorSavePending = false;
+      refreshEditorAccess();
+    }
+  }
+
+  function makeEditorAccessPanel(book) {
+    const panel = document.createElement("div");
+    panel.className = "editor-access";
+
+    const message = document.createElement("p");
+    message.className = "editor-access-message";
+    message.setAttribute("role", "status");
+    message.setAttribute("aria-live", "polite");
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "editor-auth-button";
+    button.addEventListener("click", () => {
+      if (editorAuthState === "authenticated") {
+        void endEditorSession();
+      } else {
+        beginEditorLogin(book);
+      }
+    });
+
+    panel.append(message, button);
+    editorStatusElement = message;
+    editorAuthButton = button;
+    refreshEditorAccess();
+    return panel;
+  }
+
+  function refreshEditorAccess() {
+    const authenticated = editorAuthState === "authenticated";
+    const canEdit = authenticated && !editorSavePending;
+    dialog.classList.toggle("editor-locked", !canEdit);
+    dialogContent
+      .querySelectorAll(".editor-control")
+      .forEach((control) => {
+        const isEmptyRatingClear =
+          control.classList.contains("rating-clear") && control.dataset.rating === "0";
+        control.disabled = !canEdit || isEmptyRatingClear;
+      });
+
+    if (!editorStatusElement?.isConnected || !editorAuthButton?.isConnected) return;
+    if (editorNotice) {
+      editorStatusElement.textContent = editorNotice;
+    } else if (editorAuthState === "checking") {
+      editorStatusElement.textContent = "Comprovant la sessió…";
+    } else if (authenticated) {
+      editorStatusElement.textContent = `Sessió iniciada com ${editorLogin}.`;
+    } else if (editorAuthState === "error") {
+      editorStatusElement.textContent = "No s’ha pogut comprovar la sessió.";
+    } else {
+      editorStatusElement.textContent = "Inicia sessió amb GitHub per editar.";
+    }
+
+    editorAuthButton.textContent = authenticated
+      ? "Tanca la sessió"
+      : "Inicia sessió amb GitHub";
+    editorAuthButton.disabled = editorAuthState === "checking" || editorSavePending;
+  }
+
+  function beginEditorLogin(book) {
+    try {
+      sessionStorage.setItem(PENDING_BOOK_KEY, book.id);
+    } catch {
+      // The OAuth flow can still proceed even if session storage is unavailable.
+    }
+    window.location.assign(`${EDITOR_API}/auth/login`);
+  }
+
+  async function endEditorSession() {
+    const token = editorToken;
+    clearSessionToken();
+    editorToken = null;
+    editorLogin = "";
+    editorAuthState = "anonymous";
+    editorNotice = "Sessió tancada.";
+    refreshEditorAccess();
+
+    if (!token) return;
+    try {
+      await fetch(`${EDITOR_API}/api/logout`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } catch {
+      // The local session is removed even if the revocation request cannot reach the Worker.
+    }
+  }
+
+  async function initializeEditorSession() {
+    if (!editorToken) {
+      editorAuthState = "anonymous";
+      refreshEditorAccess();
+      reopenPendingBook();
+      return;
+    }
+
+    try {
+      const response = await fetch(`${EDITOR_API}/api/session`, {
+        headers: { Authorization: `Bearer ${editorToken}` },
+      });
+      if (!response.ok) throw new Error("No s’ha pogut validar la sessió.");
+      const result = await response.json();
+      if (result.authenticated) {
+        editorAuthState = "authenticated";
+        editorLogin = result.login || "";
+        editorNotice = "";
+      } else {
+        clearSessionToken();
+        editorToken = null;
+        editorAuthState = "anonymous";
+      }
+    } catch {
+      editorAuthState = "error";
+      editorNotice = "";
+    }
+
+    refreshEditorAccess();
+    reopenPendingBook();
+  }
+
+  function reopenPendingBook() {
+    let pendingId = "";
+    try {
+      pendingId = sessionStorage.getItem(PENDING_BOOK_KEY) || "";
+      sessionStorage.removeItem(PENDING_BOOK_KEY);
+    } catch {
+      // The user can reopen the book manually if session storage is unavailable.
+    }
+
+    const pendingBook = books.find((book) => book.id === pendingId);
+    if (pendingBook && (editorAuthState === "authenticated" || editorNotice)) {
+      openBook(pendingBook, null);
+    }
+  }
+
+  function consumeAuthCallback() {
+    if (!window.location.hash) return { token: null, notice: "" };
+
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    const token = params.get("auth_token");
+    const error = params.get("auth_error");
+    if (!token && !error) return { token: null, notice: "" };
+
+    if (error) clearSessionToken();
+    if (token) {
+      try {
+        sessionStorage.setItem(SESSION_KEY, token);
+      } catch {
+        history.replaceState(null, document.title, `${window.location.pathname}${window.location.search}`);
+        return { token: null, notice: "No s’ha pogut desar la sessió en aquest navegador." };
+      }
+    }
+    history.replaceState(null, document.title, `${window.location.pathname}${window.location.search}`);
+
+    const messages = {
+      invalid_state: "No s’ha pogut validar l’inici de sessió. Torna-ho a provar.",
+      github_exchange: "GitHub no ha pogut completar l’inici de sessió.",
+      github_identity: "No s’ha pogut verificar el compte de GitHub.",
+      not_authorized: "Aquest compte de GitHub no té permís per editar.",
+    };
+    return { token, notice: messages[error] || "" };
+  }
+
+  function getSessionToken() {
+    try {
+      return sessionStorage.getItem(SESSION_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  function clearSessionToken() {
+    try {
+      sessionStorage.removeItem(SESSION_KEY);
+    } catch {
+      // Nothing else is required; the Worker session expires after eight hours.
+    }
+  }
+
   function openBook(book, card) {
     lastBookCard = card || null;
     lastBookId = book.id;
     modalEdited = false;
+    editorStatusElement = null;
+    editorAuthButton = null;
     dialogContent.replaceChildren();
     const layout = document.createElement("div");
     layout.className = "dialog-layout";
@@ -669,10 +942,12 @@
       fields.append(term, definition);
     }
     details.append(fields);
+    details.append(makeEditorAccessPanel(book));
     layout.append(details);
     dialogContent.append(layout);
 
     if (!dialog.open) dialog.showModal();
+    refreshEditorAccess();
   }
 
   function resetLibrary() {
@@ -918,6 +1193,7 @@
   syncFilterPanels();
   renderBooks();
   requestAnimationFrame(setInitialView);
+  void initializeEditorSession();
   window.addEventListener("resize", () => {
     for (const state of filterPanelStates) {
       if (state.panel.open) positionPopover(state);

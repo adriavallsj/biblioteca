@@ -1,0 +1,14 @@
+name = "biblioteca-editor-api"
+main = "src/index.js"
+compatibility_date = "2026-12-19"
+
+[[kv_namespaces]]
+binding = "SESSIONS"
+id = "a154f26677ba440fa17192282fd91b64"
+
+[vars]
+SITE_URL = "https://adriavallsj.github.io/biblioteca/"
+GITHUB_OWNER = "adriavallsj"
+GITHUB_REPO = "biblioteca"
+GITHUB_BRANCH = "main"
+ALLOWED_GITHUB_LOGIN = "adriavallsj"

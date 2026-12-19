@@ -211,6 +211,7 @@ Diàleg clar (`#eeeeee`) amb coberta a l'esquerra i dades a la dreta. El títol 
 
 - **Valoració**: 5 estrelles SVG interactives; les actives i el preview són daurades (`#c9962e`), les inactives grises (`#b5b5b5`). El botó circular `×` posa la valoració a `0` i queda desactivat quan ja és 0.
 - **Estat**: pastilles 2×2 amb punt de color segons l'estat, fons `#fafafa` i vora `#c4c4c4`. L'activa té fons blanc i la vora del seu color d'estat. Els valors es mostren amb la inicial en majúscula.
+- **Edició autenticada**: els controls queden inactius fins a iniciar sessió amb GitHub. Un missatge discret a sota dels camps dona accés a l'inici/tancament de sessió i anuncia l'estat del desament sense alterar la composició de la fitxa.
 - **Tancar**: botó circular sticky a la part superior dreta, fons `#eee` al 95% i vora `#cccccc`.
 
 ### Estat buit
@@ -235,4 +236,4 @@ Missatge centrat (`Cap llibre`) en Georgia, amplada màxima `30rem`, sense balde
 - **Don't** reinterpretar el valor `0` de `valoracio`: és una valoració vàlida i ha de continuar sent seleccionable.
 - **Don't** substituir les fonts PT Mono i PT Serif per fonts del sistema com a estil principal.
 - **Don't** posar el títol del llibre dins de la llista de propietats de la modal.
-- **Don't** exposar controls d'edició dins de la prestatgeria: l'edició de la fitxa viu a la modal i el CMS, quan es configuri, serà un panell separat.
+- **Don't** exposar controls d'edició dins de la prestatgeria: la valoració i l'estat s'editen a la modal, després d'autenticar-se amb GitHub.

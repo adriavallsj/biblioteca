@@ -45,11 +45,10 @@ No eliminar, renombrar ni normalitzar camps o valors de les fitxes en bloc sense
 ## Edició de llibres des del web
 
 - Permetre editar des del web els camps `estat` i `valoracio` de cada llibre.
-- Fer servir un panell CMS separat de la prestatgeria, no controls d'edició dins la modal. Pages CMS és l'opció preferida inicialment perquè edita contingut del repositori GitHub i és compatible amb Hugo; confirmar-ne la configuració i els permisos abans d'implementar-la. Si es tria un altre CMS, mantenir aquests requisits.
-- El panell ha d'autenticar l'usuari amb GitHub. No incloure mai tokens ni credencials secretes al codi JavaScript públic ni al lloc publicat.
-- Limitar els camps editables del CMS a `estat` i `valoracio`, llevat que l'usuari n'aprovi d'altres. Respectar els noms i valors del front matter existents; `valoracio` continua sent de 0 a 5 i no s'ha de reinterpretar el 0.
-- Cada desament ha d'actualitzar la fitxa Markdown corresponent a `content/llibres/` i quedar registrat com un canvi/commit al repositori GitHub, que continua sent la font comuna de dades. Hugo i GitHub Pages han de publicar els canvis segons el flux de desplegament configurat.
-- Després d'editar al CMS, sincronitzar amb *pull* a Obsidian abans de reprendre-hi l'edició. Igualment, evitar editar el mateix contingut des dels dos llocs abans que la sincronització hagi acabat; no resoldre conflictes amb una política automàtica de «guanya l'últim canvi».
+- Fer l'edició a la modal existent, després d'autenticar-se amb GitHub. No incloure mai tokens ni credencials secretes al JavaScript públic ni al lloc publicat.
+- Limitar els camps editables a `estat` i `valoracio`. Respectar els noms i valors del front matter existents; `valoracio` continua sent de 0 a 5 i no s'ha de reinterpretar el 0.
+- Cada desament ha d'actualitzar la fitxa Markdown corresponent a `content/llibres/` i quedar registrat com un canvi/commit al repositori GitHub mitjançant el Worker. Hugo i GitHub Pages han de publicar els canvis segons el flux de desplegament configurat.
+- Després d'editar des del web, fer *Commit and Sync* a Obsidian abans de reprendre-hi l'edició. Igualment, evitar editar el mateix contingut des dels dos llocs abans que la sincronització hagi acabat; no resoldre conflictes amb una política automàtica de «guanya l'últim canvi».
 - El flux d'edició s'ha de provar amb una fitxa real i comprovar que el canvi es reflecteix al Markdown, al lloc publicat i després de sincronitzar-lo amb Obsidian.
 
 ## Desenvolupament i publicació
