@@ -8,7 +8,7 @@ idioma: Català
 valoracio: "4"
 estat: llegit
 portada: portades/resqui.png
-mida: "mitjà"
+mida: mitjà
 tags:
   - contes
 publicar: true
