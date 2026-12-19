@@ -459,7 +459,7 @@ summary {
   width: 100%;
   overflow: hidden;
   border-radius: 0;
-  background: #d7c8ad;
+  background: #ccc;
   box-shadow: 4px 5px 10px rgb(0 0 0 / 28%);
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
