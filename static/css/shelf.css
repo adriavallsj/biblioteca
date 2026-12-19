@@ -408,8 +408,7 @@ summary {
   bottom: 0;
   left: 0;
   height: 50px;
-  background: 
-    linear-gradient(180deg, #c7b299 0%, #a8947e 100%);
+  background: linear-gradient(180deg, #ddcdba 0%, #c7b299 20%, #c7b299 80%, #a8947e 100%);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 65%),
     inset 0 -2px 0 rgb(40 45 50 / 35%),

@@ -180,7 +180,7 @@ La profunditat ve dels llibres i de les baldes, no de capes decoratives. Els ele
 - **Botons de zoom** (`0 2px 6px rgb(0 0 0 / 22%)`): elevació mínima sobre la prestatgeria.
 - **Popover de filtre** (`0 1rem 2.5rem rgb(0 0 0 / 35%)`): separació del fons fosc.
 - **Modal** (`0 1.5rem 5rem rgb(20 16 11 / 35%)`), amb `backdrop-filter: blur(3px)` i fons `rgb(26 22 17 / 62%)`: aïlla la fitxa.
-- **Balda d'acer galvanitzat**: relleu amb `box-shadow` interior (`inset 0 1px 0 rgb(255 255 255 / 65%)`, `inset 0 -2px 0 rgb(40 45 50 / 35%)`, `inset 0 -10px 14px rgb(0 0 0 / 10%)`).
+- **Balda**: relleu amb `box-shadow` interior (`inset 0 1px 0 rgb(255 255 255 / 65%)`, `inset 0 -2px 0 rgb(40 45 50 / 35%)`, `inset 0 -10px 14px rgb(0 0 0 / 10%)`).
 
 ## Shapes
 
