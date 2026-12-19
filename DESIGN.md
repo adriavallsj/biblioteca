@@ -160,7 +160,7 @@ PT Mono dóna un to precís i de catàleg a tots els controls i propietats. PT S
 
 - **Capçalera d'escriptori**: alçada `75px`, padding horitzontal i gap `1.25rem`. Controls de `2.5rem` d'alçada; buscador flexible fins a `25rem`; pastilles d'ordenació i filtres de `12.5rem`; botó «Restablir» i logotip de `2.2rem` a la dreta.
 - **Capçalera estreta (`≤1340px`)**: graella de dues files: buscador + «Restablir» + logotip a dalt, i les quatre pastilles en una fila a baix. Per sota de `370px`, les pastilles passen a 2×2.
-- **Prestatgeria**: ocupa tota la resta del viewport, sense marges laterals. Cada filera conté 15 llibres, `gap: 30px`, `padding: 60px 30px 50px` i una balda d'acer galvanitzat de `50px` a la base.
+- **Prestatgeria**: ocupa tota la resta del viewport, sense marges laterals. Cada filera conté 15 llibres, `gap: 40px`, `padding: 60px 40px 50px` i una balda de `50px` a la base.
 - **Amplada dels llibres**: `petit` 270px, `mitjà` 300px, `gran` 330px, `extragran` 360px. L'alçada de la coberta surt de la imatge (`height: auto`) i les cobertes s'alineen per baix; l'alçada de cada filera la determina el llibre més alt.
 - **Amplada mínima amb llibres**: `3330px`, equivalent a 10 llibres de 300px, 9 gaps de 30px i dos marges de 30px. Així les files incompletes o filtrades no s'escurcen.
 - **Vista inicial**: a escriptori encaixa l'ample sencer de la prestatgeria; a mòbil (`≤700px`) encaixa el total vertical, de la primera a l'última balda. El zoom-out no pot anar més enllà de l'ample sencer de la filera.

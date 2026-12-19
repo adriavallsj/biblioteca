@@ -471,7 +471,7 @@ summary {
   padding: 1rem;
   background:
     linear-gradient(90deg, rgb(0 0 0 / 14%), transparent 10%),
-    #d7c8ad;
+    #ccc;
   color: #5e4d3e;
   font-family: "PT Serif", Georgia, "Times New Roman", serif;
   font-size: 1.05rem;
@@ -605,8 +605,8 @@ summary {
   justify-self: center;
   overflow: hidden;
   border-radius: 0;
-  background: #d7c8ad;
-  box-shadow: 0.4rem 0.6rem 1.2rem rgb(34 25 17 / 25%);
+  background: #ccc;
+  box-shadow: 0.5rem 0.5rem 1rem rgb(34 25 17 / 25%);
 }
 
 .dialog-cover img {
@@ -621,7 +621,7 @@ summary {
   aspect-ratio: 2 / 3;
   padding: 1rem;
   place-items: center;
-  background: #d7c8ad;
+  background: #ccc;
   color: #5e4d3e;
   font-family: "PT Serif", Georgia, "Times New Roman", serif;
   text-align: center;
