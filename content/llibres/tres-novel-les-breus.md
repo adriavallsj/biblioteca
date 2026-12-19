@@ -5,7 +5,7 @@ editorial: Club Editor
 categoria: Ficció
 genere: Narrativa
 idioma: Català
-valoracio: "0"
+valoracio: "3"
 estat: llegint
 portada: portades/tolstoi.jpg
 mida: gran
