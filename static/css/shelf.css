@@ -463,6 +463,12 @@ summary {
   pointer-events: none;
 }
 
+.book-cover picture,
+.dialog-cover picture {
+  display: block;
+  width: 100%;
+}
+
 .cover-placeholder {
   display: grid;
   width: 100%;

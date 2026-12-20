@@ -2,17 +2,24 @@
 {{ range where site.RegularPages "Section" "llibres" }}
   {{ if and .Params.publicar (ne .File.BaseFileName "prova") }}
     {{ $cover := "" }}
+    {{ $coverMobile := "" }}
     {{ $coverWidth := 0 }}
     {{ $coverHeight := 0 }}
     {{ with .Params.portada }}
       {{ $cover = . | relURL }}
+      {{ $coverMobile = $cover }}
       {{ with resources.Get . }}
         {{ if and (eq .ResourceType "image") .Width .Height }}
           {{ if reflect.IsImageResourceProcessable . }}
-            {{ with .Resize "400x webp q80" }}
+            {{ $desktopCover := .Resize "500x webp q80" }}
+            {{ $mobileCover := .Resize "400x webp q80" }}
+            {{ with $desktopCover }}
               {{ $cover = .RelPermalink }}
               {{ $coverWidth = .Width }}
               {{ $coverHeight = .Height }}
+            {{ end }}
+            {{ with $mobileCover }}
+              {{ $coverMobile = .RelPermalink }}
             {{ end }}
           {{ else }}
             {{ $coverWidth = .Width }}
@@ -51,6 +58,7 @@
       "fields" $fields
       "fieldOrder" $fieldOrder
       "cover" $cover
+      "coverMobile" $coverMobile
       "coverWidth" $coverWidth
       "coverHeight" $coverHeight
     ) }}

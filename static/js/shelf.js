@@ -25,6 +25,7 @@
     id: book.id,
     fields: book.fields || {},
     cover: book.cover || "",
+    coverMobile: book.coverMobile || book.cover || "",
     coverWidth: Number(book.coverWidth) || 0,
     coverHeight: Number(book.coverHeight) || 0,
     fieldOrder: Array.isArray(book.fieldOrder) ? book.fieldOrder : [],
@@ -282,6 +283,16 @@
       image.loading = "lazy";
       image.decoding = "async";
       image.draggable = false;
+      if (book.coverMobile && book.coverMobile !== book.cover) {
+        const mobileSource = document.createElement("source");
+        mobileSource.media = "(max-width: 700px)";
+        mobileSource.srcset = book.coverMobile;
+        const picture = document.createElement("picture");
+        picture.append(mobileSource, image);
+        cover.append(picture);
+      } else {
+        cover.append(image);
+      }
       if (book.coverWidth > 0 && book.coverHeight > 0) {
         image.width = book.coverWidth;
         image.height = book.coverHeight;
@@ -296,7 +307,6 @@
         },
         { once: true },
       );
-      cover.append(image);
     } else {
       addPlaceholder();
     }
