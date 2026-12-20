@@ -1,6 +1,6 @@
 ---
 name: Biblioteca
-description: Prestatgeria personal en línia amb capçalera fosca, baldes d'acer galvanitzat i cobertes a mida natural.
+description: Prestatgeria personal en línia amb capçalera fosca i cobertes a mida natural.
 colors:
   header-bg: "#333333"
   header-text: "#f2f2f2"
@@ -24,64 +24,64 @@ colors:
   cover-placeholder: "#d7c8ad"
 typography:
   display:
-    fontFamily: "PT Serif, Georgia, Times New Roman, serif"
-    fontSize: "2.2rem"
+    fontFamily: PT Serif, Georgia, Times New Roman, serif
+    fontSize: 2.2rem
     fontWeight: 400
     lineHeight: 1
-    letterSpacing: "0.01em"
+    letterSpacing: 0.01em
   modal-title:
-    fontFamily: "PT Serif, Georgia, Times New Roman, serif"
-    fontSize: "clamp(1.35rem, 3.2vw, 1.8rem)"
+    fontFamily: PT Serif, Georgia, Times New Roman, serif
+    fontSize: clamp(1.35rem, 3.2vw, 1.8rem)
     fontWeight: 400
     lineHeight: 1.15
   body:
-    fontFamily: "PT Mono, ui-monospace, Menlo, Courier New, monospace"
-    fontSize: "0.95rem"
+    fontFamily: PT Mono, ui-monospace, Menlo, Courier New, monospace
+    fontSize: 0.95rem
     fontWeight: 400
     lineHeight: 1.4
   label:
-    fontFamily: "PT Mono, ui-monospace, Menlo, Courier New, monospace"
-    fontSize: "0.85rem"
+    fontFamily: PT Mono, ui-monospace, Menlo, Courier New, monospace
+    fontSize: 0.85rem
     fontWeight: 400
     lineHeight: 1.25
 rounded:
-  sm: "0.35rem"
-  md: "0.625rem"
-  mobile: "0.55rem"
-  lg: "1.1rem"
-  pill: "999px"
-  circle: "50%"
+  sm: 0.35rem
+  md: 0.625rem
+  mobile: 0.55rem
+  lg: 1.1rem
+  pill: 999px
+  circle: 50%
 spacing:
-  xs: "0.35rem"
-  sm: "0.5rem"
-  md: "0.625rem"
-  lg: "1rem"
-  xl: "1.5rem"
-  shelf-gap: "30px"
-  shelf-margin: "30px"
+  xs: 0.35rem
+  sm: 0.5rem
+  md: 0.625rem
+  lg: 1rem
+  xl: 1.5rem
+  shelf-gap: 30px
+  shelf-margin: 30px
 components:
   header-control:
     backgroundColor: "{colors.control-bg}"
     textColor: "{colors.header-text}"
     typography: "{typography.label}"
     rounded: "{rounded.md}"
-    height: "2.5rem"
+    height: 2.5rem
   reset-button:
     backgroundColor: "{colors.reset-bg}"
     textColor: "{colors.header-text}"
     typography: "{typography.label}"
     rounded: "{rounded.md}"
-    height: "2.5rem"
+    height: 2.5rem
   zoom-button:
     backgroundColor: "{colors.control-bg}"
     textColor: "{colors.header-text}"
     rounded: "{rounded.md}"
-    size: "3rem"
+    size: 3rem
   filter-popover:
     backgroundColor: "#3f3f3f"
     textColor: "{colors.header-text}"
     rounded: "{rounded.md}"
-    padding: "0.875rem"
+    padding: 0.875rem
   book-dialog:
     backgroundColor: "{colors.shelf-bg}"
     textColor: "#222222"
@@ -92,12 +92,12 @@ components:
     textColor: "#555555"
     typography: "{typography.label}"
     rounded: "{rounded.pill}"
-    padding: "0 0.65rem"
+    padding: 0 0.65rem
   star-button:
-    backgroundColor: "transparent"
+    backgroundColor: transparent
     textColor: "{colors.rating-gold}"
     rounded: "{rounded.sm}"
-    size: "1.9rem"
+    size: 1.9rem
 ---
 
 # Design System: Biblioteca

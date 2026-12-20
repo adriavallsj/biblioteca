@@ -8,6 +8,8 @@ Crear una web estàtica amb Hugo, publicada amb GitHub Pages, per explorar l'arx
 
 - `content/llibres/`: una fitxa Markdown per llibre. Les fitxes noves s'han de crear aquí des d'Obsidian.
 - `portades/`: imatges de coberta. `hugo.toml` munta aquesta carpeta a `static/portades`, de manera que els camins `portades/...` funcionin al lloc generat sense duplicar les imatges.
+- `portades/` també es munta com a recurs d'`assets` perquè Hugo pugui processar les imatges. `layouts/index.html` genera WebP des dels originals: 400 px d'amplada per a pantalles de fins a 700 px i 500 px per a pantalles més amples. No substituir ni esborrar els originals per les variants generades; Hugo les crea durant la compilació.
+- Hugo no conserva el perfil ICC als WebP generats. Abans de processar una portada amb un perfil diferent de sRGB, convertir-la a sRGB per evitar variacions de color; conservar les proporcions de la coberta.
 - `hugo.toml`: configuració principal d'Hugo. El `baseURL` actual és provisional i s'haurà d'ajustar quan es configuri la publicació a GitHub Pages.
 - El repositori Git local es sincronitza amb `https://github.com/adriavallsj/biblioteca.git`, branca `main`.
 - Obsidian està obert sobre l'arrel del projecte. Obsidian Git està configurat per fer commit-and-sync periòdicament; no recrear ni mantenir una còpia separada de les fitxes al vault antic.

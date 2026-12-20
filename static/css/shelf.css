@@ -22,11 +22,6 @@
   --control-border: #808080;
   --control-hover: #5c5c5c;
   --shelf-bg: #eeeeee;
-  --steel: #9da2a7;
-  --steel-light: #c3c7ca;
-  --steel-dark: #6b7075;
-  --paper: #eee9dc;
-  --paper-light: #faf8f1;
   --ink: #29251f;
   --muted: #746d61;
   --line: #d7d0c1;
@@ -401,7 +396,7 @@ summary {
   padding: 60px 40px 50px;
 }
 
-/* Balda d'acer galvanitzat amb textura metàl·lica subtil */
+/* Balda */
 .shelf-row::after {
   position: absolute;
   right: 0;
