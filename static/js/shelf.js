@@ -361,6 +361,23 @@
     world.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${scale})`;
   }
 
+  let pendingTouchFrame = null;
+
+  function scheduleTouchWorldUpdate() {
+    if (pendingTouchFrame !== null) return;
+    pendingTouchFrame = requestAnimationFrame(() => {
+      pendingTouchFrame = null;
+      updateWorld();
+    });
+  }
+
+  function flushTouchWorldUpdate() {
+    if (pendingTouchFrame === null) return;
+    cancelAnimationFrame(pendingTouchFrame);
+    pendingTouchFrame = null;
+    updateWorld();
+  }
+
   function clampPan() {
     const rect = viewport.getBoundingClientRect();
     const scaledWidth = world.scrollWidth * scale;
@@ -1091,7 +1108,8 @@
       panX = midpoint.x - rect.left - worldX * scale;
       panY = midpoint.y - rect.top - worldY * scale;
       pinch = { distance, midpoint };
-      updateWorld();
+      if (event.pointerType === "touch") scheduleTouchWorldUpdate();
+      else updateWorld();
       return;
     }
 
@@ -1106,11 +1124,13 @@
       event.preventDefault();
       panX = drag.originX + deltaX;
       panY = drag.originY + deltaY;
-      updateWorld();
+      if (event.pointerType === "touch") scheduleTouchWorldUpdate();
+      else updateWorld();
     }
   });
 
   function endPointer(event) {
+    if (event.pointerType === "touch") flushTouchWorldUpdate();
     if (drag && drag.pointerId === event.pointerId && drag.moved) {
       suppressClick = true;
     }
