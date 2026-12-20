@@ -8,8 +8,16 @@
       {{ $cover = . | relURL }}
       {{ with resources.Get . }}
         {{ if and (eq .ResourceType "image") .Width .Height }}
-          {{ $coverWidth = .Width }}
-          {{ $coverHeight = .Height }}
+          {{ if reflect.IsImageResourceProcessable . }}
+            {{ with .Resize "400x webp q80" }}
+              {{ $cover = .RelPermalink }}
+              {{ $coverWidth = .Width }}
+              {{ $coverHeight = .Height }}
+            {{ end }}
+          {{ else }}
+            {{ $coverWidth = .Width }}
+            {{ $coverHeight = .Height }}
+          {{ end }}
         {{ end }}
       {{ end }}
     {{ end }}
