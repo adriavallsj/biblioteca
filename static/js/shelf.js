@@ -74,6 +74,7 @@
   let clickCandidate = null;
   let lastBookCard = null;
   let lastBookId = null;
+  let viewBeforeDialog = null;
   let modalEdited = false;
   let editorToken = null;
   let editorLogin = "";
@@ -1010,6 +1011,9 @@
   }
 
   function openBook(book, card, updateHistory = true) {
+    if (!dialog.open) {
+      viewBeforeDialog = { scale, panX, panY, userHasMovedView };
+    }
     lastBookCard = card || null;
     lastBookId = book.id;
     modalEdited = false;
@@ -1063,7 +1067,9 @@
       search: searchInput.value,
       sort: sortMode,
       filters: Object.fromEntries(
-        Object.entries(activeFilters).map(([key, values]) => [key, [...values].sort()]),
+        Object.entries(activeFilters)
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([key, values]) => [key, [...values].sort()]),
       ),
     });
     const params = new URLSearchParams(window.location.search);
@@ -1090,7 +1096,9 @@
         search: searchInput.value,
         sort: sortMode,
         filters: Object.fromEntries(
-          Object.entries(activeFilters).map(([key, values]) => [key, [...values].sort()]),
+          Object.entries(activeFilters)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([key, values]) => [key, [...values].sort()]),
         ),
       })
     );
@@ -1174,7 +1182,7 @@
       clickCandidate = null;
       return;
     }
-    const card = event.target.closest?.(".book-card") || clickCandidate;
+    const card = event.target.closest?.(".book-card") || (event.detail > 0 ? clickCandidate : null);
     clickCandidate = null;
     if (!card) return;
     const book = books.find((item) => item.id === card.dataset.bookId);
@@ -1197,6 +1205,11 @@
     if (card) card.focus();
     lastBookCard = null;
     lastBookId = null;
+    if (viewBeforeDialog) {
+      ({ scale, panX, panY, userHasMovedView } = viewBeforeDialog);
+      viewBeforeDialog = null;
+      updateWorld();
+    }
   });
 
   document.querySelector("#zoom-in").addEventListener("click", () => {
@@ -1234,8 +1247,12 @@
   viewport.addEventListener("pointerdown", (event) => {
     if (event.button !== undefined && event.button !== 0) return;
     if (event.target.closest?.(".zoom-controls")) return;
+    clickCandidate = null;
     userHasMovedView = true;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (event.pointerType === "touch") {
+      viewport.setPointerCapture(event.pointerId);
+    }
     if (pointers.size === 1) {
       drag = {
         pointerId: event.pointerId,
@@ -1316,7 +1333,7 @@
         clickCandidate = drag.card;
         window.setTimeout(() => {
           clickCandidate = null;
-        }, 0);
+        }, 250);
       } else {
         clickCandidate = null;
       }
