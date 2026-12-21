@@ -1250,9 +1250,6 @@
     clickCandidate = null;
     userHasMovedView = true;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    if (event.pointerType === "touch") {
-      viewport.setPointerCapture(event.pointerId);
-    }
     if (pointers.size === 1) {
       drag = {
         pointerId: event.pointerId,
@@ -1364,8 +1361,7 @@
   viewport.addEventListener("pointerup", endPointer);
   viewport.addEventListener("pointercancel", endPointer);
   viewport.addEventListener("lostpointercapture", (event) => {
-    pointers.delete(event.pointerId);
-    if (pointers.size === 0) {
+    if (!pointers.has(event.pointerId) && pointers.size === 0) {
       drag = null;
       pinch = null;
       viewport.classList.remove("is-dragging");
