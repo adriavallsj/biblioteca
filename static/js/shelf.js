@@ -17,12 +17,14 @@
   const EDITOR_API = "https://biblioteca-editor-api.adriavallsj-biblioteca.workers.dev";
   const SESSION_KEY = "biblioteca-editor-session";
   const PENDING_BOOK_KEY = "biblioteca-editor-pending-book";
+  const OPTIMISTIC_BOOKS_KEY = "biblioteca-optimistic-books";
 
   if (!dataNode || !viewport || !world || !shelves) return;
 
   const BOOKS_PER_SHELF = 15;
   const books = JSON.parse(dataNode.textContent || "[]").map((book) => {
     const fields = book.fields || {};
+    Object.assign(fields, readOptimisticFields(book.id));
     const searchText = normalized(
       ["titol", "autor", "editorial", "categoria", "genere", "idioma", "estat"]
         .map((key) => valueText(fields[key]))
@@ -82,6 +84,8 @@
   let userHasMovedView = false;
   const filterPanelStates = [];
   const pointers = new Map();
+  const pendingBookSaves = new Map();
+  let handlingPopState = false;
 
   const authCallback = consumeAuthCallback();
   editorToken = authCallback.token || getSessionToken();
@@ -101,6 +105,38 @@
       .replace(/[\u0300-\u036f]/g, "")
       .trim()
       .toLocaleLowerCase("ca");
+  }
+
+  function readOptimisticFields(bookId) {
+    try {
+      const entries = JSON.parse(sessionStorage.getItem(OPTIMISTIC_BOOKS_KEY) || "{}");
+      const entry = entries[bookId];
+      if (!entry || entry.expiresAt <= Date.now()) {
+        if (entry) {
+          delete entries[bookId];
+          sessionStorage.setItem(OPTIMISTIC_BOOKS_KEY, JSON.stringify(entries));
+        }
+        return {};
+      }
+      return entry.fields || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function storeOptimisticFields(bookId, fields) {
+    try {
+      const entries = JSON.parse(sessionStorage.getItem(OPTIMISTIC_BOOKS_KEY) || "{}");
+      const current =
+        entries[bookId]?.expiresAt > Date.now() ? entries[bookId].fields || {} : {};
+      entries[bookId] = {
+        expiresAt: Date.now() + 2 * 60_000,
+        fields: { ...current, ...fields },
+      };
+      sessionStorage.setItem(OPTIMISTIC_BOOKS_KEY, JSON.stringify(entries));
+    } catch {
+      // The server save still succeeds when browser storage is unavailable.
+    }
   }
 
   function displayFilterValue(key, text) {
@@ -161,15 +197,21 @@
 
   function syncFilterPanels() {
     for (const state of filterPanelStates) {
-      const selected = activeFilters[state.key] || "";
-      state.labelEl.textContent = selected ? state.labels.get(selected) || state.defaultLabel : state.defaultLabel;
-      state.panel.classList.toggle("is-active", Boolean(selected));
+      const selected = activeFilters[state.key] || new Set();
+      const selectedLabels = [...selected].map((value) => state.labels.get(value)).filter(Boolean);
+      state.labelEl.textContent =
+        selectedLabels.length === 1
+          ? selectedLabels[0]
+          : selectedLabels.length
+            ? `${state.defaultLabel} · ${selectedLabels.length}`
+            : state.defaultLabel;
+      state.panel.classList.toggle("is-active", selected.size > 0);
       state.panel.querySelector("summary")?.setAttribute(
         "aria-label",
-        selected ? `${state.defaultLabel}: ${state.labelEl.textContent}` : state.defaultLabel,
+        selected.size ? `${state.defaultLabel}: ${selectedLabels.join(", ")}` : state.defaultLabel,
       );
-      state.popover.querySelectorAll('input[type="radio"]').forEach((input) => {
-        input.checked = input.value === selected;
+      state.popover.querySelectorAll('input[type="checkbox"]').forEach((input) => {
+        input.checked = selected.has(input.value);
       });
     }
   }
@@ -218,31 +260,32 @@
         syncFilterPanels();
         renderBooks();
         requestAnimationFrame(setInitialView);
-        panel.open = false;
+        updateUrl();
       });
       heading.append(title, clearButton);
 
       const options = document.createElement("div");
       options.className = "filter-options";
-      options.setAttribute("role", "radiogroup");
+      options.setAttribute("role", "group");
       options.setAttribute("aria-label", `Filtra per ${defaultLabel.toLocaleLowerCase("ca")}`);
 
-      const choices = [["", "Tots"], ...sortedLabels];
-      for (const [value, text] of choices) {
+      for (const [value, text] of sortedLabels) {
         const option = document.createElement("label");
         option.className = "filter-option";
         const input = document.createElement("input");
-        input.type = "radio";
-        input.name = `filter-${key}`;
+        input.type = "checkbox";
         input.value = value;
-        input.checked = (activeFilters[key] || "") === value;
+        input.checked = (activeFilters[key] || new Set()).has(value);
         input.addEventListener("change", () => {
-          if (input.checked && input.value) activeFilters[key] = input.value;
+          const selected = activeFilters[key] || new Set();
+          if (input.checked) selected.add(input.value);
+          else selected.delete(input.value);
+          if (selected.size) activeFilters[key] = selected;
           else delete activeFilters[key];
           syncFilterPanels();
           renderBooks();
           requestAnimationFrame(setInitialView);
-          panel.open = false;
+          updateUrl();
         });
         const textNode = document.createElement("span");
         textNode.textContent = text;
@@ -265,7 +308,7 @@
   function matchesFilters(book) {
     for (const [key, selected] of Object.entries(activeFilters)) {
       const values = fieldValues(book, key).map(normalized);
-      if (!values.includes(selected)) return false;
+      if (![...selected].some((value) => values.includes(value))) return false;
     }
     return true;
   }
@@ -359,7 +402,7 @@
       empty.textContent = "No s'han trobat llibres amb aquests criteris.";
       shelves.append(empty);
       updateWorld();
-      resultCount.textContent = "Cap llibre";
+      resultCount.textContent = `0 / ${books.length}`;
       return;
     }
 
@@ -374,7 +417,7 @@
     }
     shelves.append(fragment);
     updateWorld();
-    resultCount.textContent = `${visibleBooks.length} ${visibleBooks.length === 1 ? "llibre" : "llibres"}`;
+    resultCount.textContent = `${visibleBooks.length} / ${books.length}`;
   }
 
   function updateWorld() {
@@ -715,8 +758,32 @@
       : statusEditor(book, currentValue);
   }
 
-  async function saveBookField(book, field, value, previousValue, rollback) {
-    if (editorAuthState !== "authenticated" || !editorToken || editorSavePending) return;
+  function saveBookField(book, field, value, previousValue, rollback) {
+    if (editorAuthState !== "authenticated" || !editorToken) return;
+    let pending = pendingBookSaves.get(book.id);
+    if (!pending) {
+      pending = { book, fields: {}, previous: {}, rollbacks: [], timer: null };
+      pendingBookSaves.set(book.id, pending);
+    }
+    if (!(field in pending.previous)) pending.previous[field] = previousValue;
+    pending.fields[field] = value;
+    if (rollback) pending.rollbacks.push(rollback);
+    window.clearTimeout(pending.timer);
+    pending.timer = window.setTimeout(() => {
+      pendingBookSaves.delete(book.id);
+      void flushBookSave(pending);
+    }, 800);
+    editorNotice = "Canvis pendents de desar…";
+    refreshEditorAccess();
+  }
+
+  async function flushBookSave(pending) {
+    const { book, fields, previous, rollbacks } = pending;
+    if (editorAuthState !== "authenticated" || !editorToken) {
+      Object.assign(book.fields, previous);
+      for (const rollback of rollbacks.reverse()) rollback();
+      return;
+    }
     editorSavePending = true;
     editorNotice = "Desant…";
     refreshEditorAccess();
@@ -728,7 +795,7 @@
           Authorization: `Bearer ${editorToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ field, value }),
+        body: JSON.stringify({ fields }),
       });
       const result = await response.json().catch(() => ({}));
 
@@ -746,12 +813,13 @@
       }
 
       modalEdited = true;
+      storeOptimisticFields(book.id, fields);
       editorNotice = result.unchanged
         ? "Aquest valor ja estava desat."
         : "Desat a GitHub. La prestatgeria s’actualitzarà en uns instants.";
     } catch (error) {
-      book.fields[field] = previousValue;
-      if (rollback) rollback();
+      Object.assign(book.fields, previous);
+      for (const rollback of rollbacks.reverse()) rollback();
       editorNotice =
         error instanceof TypeError
           ? "No s’ha pogut connectar. Comprova la connexió i torna-ho a provar."
@@ -940,7 +1008,7 @@
     }
   }
 
-  function openBook(book, card) {
+  function openBook(book, card, updateHistory = true) {
     lastBookCard = card || null;
     lastBookId = book.id;
     modalEdited = false;
@@ -985,7 +1053,62 @@
     dialogContent.append(layout);
 
     if (!dialog.open) dialog.showModal();
+    if (updateHistory) updateUrl({ push: true, bookId: book.id });
     refreshEditorAccess();
+  }
+
+  function applyUrlState() {
+    const params = new URLSearchParams(window.location.search);
+    searchInput.value = params.get("cerca") || "";
+    const requestedSort = params.get("ordre") || "default";
+    sortMode = [...sortSelect.options].some((option) => option.value === requestedSort)
+      ? requestedSort
+      : "default";
+    sortSelect.value = sortMode;
+    const selectedOption = sortSelect.selectedOptions[0];
+    if (sortLabel && selectedOption) {
+      sortLabel.textContent = selectedOption.dataset.label || "Ordenar";
+    }
+
+    activeFilters = {};
+    for (const [key] of filterDefinitions) {
+      const allowed = new Set(filterPanelStates.find((state) => state.key === key)?.labels.keys() || []);
+      const selected = new Set(params.getAll(key).map(normalized).filter((value) => allowed.has(value)));
+      if (selected.size) activeFilters[key] = selected;
+    }
+  }
+
+  function updateUrl({ push = false, bookId } = {}) {
+    const url = new URL(window.location.href);
+    for (const key of ["cerca", "ordre", "idioma", "estat", "valoracio", "llibre"]) {
+      url.searchParams.delete(key);
+    }
+    if (searchInput.value.trim()) url.searchParams.set("cerca", searchInput.value.trim());
+    if (sortMode !== "default") url.searchParams.set("ordre", sortMode);
+    for (const [key, values] of Object.entries(activeFilters)) {
+      for (const value of values) url.searchParams.append(key, value);
+    }
+    const activeBookId =
+      bookId === undefined ? (dialog.open ? lastBookId : null) : bookId;
+    if (activeBookId) url.searchParams.set("llibre", activeBookId);
+    const state = { ...(history.state || {}), bibliotecaModal: Boolean(activeBookId) };
+    if (push) history.pushState(state, "", url);
+    else history.replaceState(state, "", url);
+  }
+
+  function closeBookDialog() {
+    if (history.state?.bibliotecaModal && new URLSearchParams(location.search).has("llibre")) {
+      history.back();
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }
+
+  function restoreUrlState() {
+    applyUrlState();
+    syncFilterPanels();
+    renderBooks();
+    requestAnimationFrame(setInitialView);
   }
 
   function resetLibrary() {
@@ -1001,6 +1124,7 @@
     syncFilterPanels();
     renderBooks();
     requestAnimationFrame(setInitialView);
+    updateUrl();
   }
 
   let searchTimer = null;
@@ -1009,6 +1133,7 @@
     searchTimer = window.setTimeout(() => {
       renderBooks();
       requestAnimationFrame(setInitialView);
+      updateUrl();
     }, 120);
   });
 
@@ -1020,6 +1145,7 @@
     if (sortLabel && selected) sortLabel.textContent = selected.dataset.label || "Ordenar";
     renderBooks();
     requestAnimationFrame(setInitialView);
+    updateUrl();
   });
 
   shelves.addEventListener("click", (event) => {
@@ -1034,11 +1160,12 @@
     if (book) openBook(book, card);
   });
 
-  dialogClose.addEventListener("click", () => dialog.close());
+  dialogClose.addEventListener("click", closeBookDialog);
   dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
+    if (event.target === dialog) closeBookDialog();
   });
   dialog.addEventListener("close", () => {
+    if (!handlingPopState) updateUrl();
     if (modalEdited) {
       modalEdited = false;
       renderBooks();
@@ -1247,13 +1374,32 @@
       openPanel.querySelector("summary")?.focus();
       return;
     }
-    if (dialog.open) dialog.close();
+    if (dialog.open) {
+      event.preventDefault();
+      closeBookDialog();
+    }
   });
 
   makeFilterPanels();
+  applyUrlState();
   syncFilterPanels();
   renderBooks();
   requestAnimationFrame(setInitialView);
+  const initialBookId = new URLSearchParams(window.location.search).get("llibre");
+  const initialBook = books.find((book) => book.id === initialBookId);
+  if (initialBook) openBook(initialBook, null, false);
+  window.addEventListener("popstate", () => {
+    restoreUrlState();
+    const bookId = new URLSearchParams(window.location.search).get("llibre");
+    const book = books.find((item) => item.id === bookId);
+    if (book && (!dialog.open || book.id !== lastBookId)) {
+      openBook(book, null, false);
+    } else if (!book && dialog.open) {
+      handlingPopState = true;
+      dialog.close();
+      handlingPopState = false;
+    }
+  });
   void initializeEditorSession();
   window.addEventListener("resize", () => {
     for (const state of filterPanelStates) {

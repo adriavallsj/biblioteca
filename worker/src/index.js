@@ -193,11 +193,19 @@ async function updateBook(request, env, origin, slug) {
     return apiJson(origin, { error: "El JSON no és vàlid." }, 400);
   }
 
-  if (!body || !["estat", "valoracio"].includes(body.field)) {
+  const updates =
+    body && body.fields && typeof body.fields === "object" && !Array.isArray(body.fields)
+      ? body.fields
+      : body && ["estat", "valoracio"].includes(body.field)
+        ? { [body.field]: body.value }
+        : null;
+  if (!updates || !Object.keys(updates).length || Object.keys(updates).length > 2) {
     return apiJson(origin, { error: "Només es poden editar estat i valoració." }, 400);
   }
-  if (!isAllowedValue(body.field, body.value)) {
-    return apiJson(origin, { error: "El valor no és vàlid." }, 400);
+  for (const [field, value] of Object.entries(updates)) {
+    if (!["estat", "valoracio"].includes(field) || !isAllowedValue(field, value)) {
+      return apiJson(origin, { error: "El valor no és vàlid." }, 400);
+    }
   }
 
   try {
@@ -221,9 +229,12 @@ async function updateBook(request, env, origin, slug) {
       return apiJson(origin, { error: "Només es poden editar llibres publicats." }, 404);
     }
 
-    const updatedMarkdown = replaceFrontMatterValue(markdown, body.field, body.value);
-    if (!updatedMarkdown) {
-      return apiJson(origin, { error: "No s'ha pogut validar el front matter de la fitxa." }, 422);
+    let updatedMarkdown = markdown;
+    for (const [field, value] of Object.entries(updates)) {
+      updatedMarkdown = replaceFrontMatterValue(updatedMarkdown, field, value);
+      if (!updatedMarkdown) {
+        return apiJson(origin, { error: "No s'ha pogut validar el front matter de la fitxa." }, 422);
+      }
     }
     if (updatedMarkdown === markdown) {
       return apiJson(origin, { saved: true, unchanged: true });
@@ -233,7 +244,7 @@ async function updateBook(request, env, origin, slug) {
       method: "PUT",
       headers,
       body: JSON.stringify({
-        message: `Actualitza ${body.field} de ${slug}`,
+        message: `Actualitza ${Object.keys(updates).join(" i ")} de ${slug}`,
         content: encodeBase64(updatedMarkdown),
         sha: currentFile.sha,
         branch: env.GITHUB_BRANCH,
@@ -254,8 +265,7 @@ async function updateBook(request, env, origin, slug) {
     return apiJson(origin, {
       saved: true,
       commit: saved.commit?.sha || null,
-      field: body.field,
-      value: body.value,
+      fields: updates,
     });
   } catch (error) {
     console.error("Book update failed", error);

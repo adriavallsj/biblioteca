@@ -57,8 +57,8 @@ spacing:
   md: 0.625rem
   lg: 1rem
   xl: 1.5rem
-  shelf-gap: 30px
-  shelf-margin: 30px
+  shelf-gap: 40px
+  shelf-margin: 40px
 components:
   header-control:
     backgroundColor: "{colors.control-bg}"
@@ -113,7 +113,7 @@ El llenguatge visual combina una tipografia monoespaiada de caràcter tècnic (*
 **Key Characteristics:**
 - Prestatgeria a sang amb cobertes sense retallar ni cantonades arrodonides.
 - Capçalera fosca de 75px a escriptori i dues files en pantalles estretes.
-- Filera de 15 llibres amb separació i marge de 30px.
+- Filera de 15 llibres amb separació i marge de 40px.
 - Fitxa modal clara (`#eee`) amb propietats en l'ordre del front matter.
 - Interacció de mapa: arrossegar, fer zoom i clicar per obrir la fitxa.
 
@@ -162,9 +162,9 @@ PT Mono dóna un to precís i de catàleg a tots els controls i propietats. PT S
 - **Capçalera estreta (`≤1340px`)**: graella de dues files: buscador + «Restablir» + logotip a dalt, i les quatre pastilles en una fila a baix. Per sota de `370px`, les pastilles passen a 2×2.
 - **Prestatgeria**: ocupa tota la resta del viewport, sense marges laterals. Cada filera conté 15 llibres, `gap: 40px`, `padding: 60px 40px 50px` i una balda de `50px` a la base.
 - **Amplada dels llibres**: `petit` 270px, `mitjà` 300px, `gran` 330px, `extragran` 360px. L'alçada de la coberta surt de la imatge (`height: auto`) i les cobertes s'alineen per baix; l'alçada de cada filera la determina el llibre més alt.
-- **Amplada mínima amb llibres**: `3330px`, equivalent a 10 llibres de 300px, 9 gaps de 30px i dos marges de 30px. Així les files incompletes o filtrades no s'escurcen.
+- **Amplada mínima amb llibres**: `3440px`, equivalent a 10 llibres de 300px, 9 gaps de 40px i dos marges de 40px. Així les files incompletes o filtrades no s'escurcen.
 - **Vista inicial**: a escriptori encaixa l'ample sencer de la prestatgeria; a mòbil (`≤700px`) encaixa el total vertical, de la primera a l'última balda. El zoom-out no pot anar més enllà de l'ample sencer de la filera.
-- **Desplaçament**: el límit horitzontal deixa sempre 30px respecte de la primera i l'última coberta.
+- **Desplaçament**: el límit horitzontal deixa sempre 40px respecte de la primera i l'última coberta.
 - **Modal**: amplada màxima `43rem`, màxima alçada `min(88vh, 52rem)`, graella de dues columnes (coberta + dades). El bloc de dades s'alinea per dalt amb la coberta. Per sota de `480px` passa a una columna.
 
 ## Elevation & Depth
@@ -196,7 +196,7 @@ Fosca, compacta i enganxada a dalt. Conté el buscador, l'ordenació, tres filtr
 - **Logotip**: «Biblioteca.» en PT Serif Italic a la dreta; hover amb opacitat `0.85`.
 
 ### Popover de filtre
-Panell fosc (`#3f3f3f`) amb vora `#808080`, radi `0.625rem`, ombra forta i opcions amb casella. Estat hover de l'opció `rgb(255 255 255 / 8%)`. En pantalles estretes es posiciona fix sota la capçalera.
+Panell fosc (`#3f3f3f`) amb vora `#808080`, radi `0.625rem`, ombra forta i opcions amb casella de selecció múltiple. Estat hover de l'opció `rgb(255 255 255 / 8%)`. En pantalles estretes es posiciona fix sota la capçalera.
 
 ### Prestatgeria i coberta
 - **Filera**: fons `#eeeeee`, llibres alineats a baix, balda d'acer galvanitzat de 50px amb textura i relleu.
@@ -212,7 +212,7 @@ Diàleg clar (`#eeeeee`) amb coberta a l'esquerra i dades a la dreta. El títol 
 - **Valoració**: 5 estrelles SVG interactives; les actives i el preview són daurades (`#c9962e`), les inactives grises (`#b5b5b5`). El botó circular `×` posa la valoració a `0` i queda desactivat quan ja és 0.
 - **Estat**: pastilles 2×2 amb punt de color segons l'estat, fons `#fafafa` i vora `#c4c4c4`. L'activa té fons blanc i la vora del seu color d'estat. Els valors es mostren amb la inicial en majúscula.
 - **Edició autenticada**: els controls queden inactius fins a iniciar sessió amb GitHub. Un missatge discret a sota dels camps dona accés a l'inici/tancament de sessió i anuncia l'estat del desament sense alterar la composició de la fitxa.
-- **Tancar**: botó circular sticky a la part superior dreta, fons `#eee` al 95% i vora `#cccccc`.
+- **Tancar**: botó circular (`border-radius: 50%`) sticky a la part superior dreta, fons `#eee` al 95% i vora `#cccccc`.
 
 ### Estat buit
 Missatge centrat (`Cap llibre`) en Georgia, amplada màxima `30rem`, sense baldes ni espai buit excessiu.
@@ -223,7 +223,7 @@ Missatge centrat (`Cap llibre`) en Georgia, amplada màxima `30rem`, sense balde
 - **Do** mantenir les cobertes sense cantonades arrodonides (`border-radius: 0`) i amb `height: auto`, respectant la seva proporció natural.
 - **Do** fer servir `#eeeeee` com a fons de la prestatgeria i de la fitxa modal.
 - **Do** mantenir 15 llibres per filera, `gap: 40px` i marges de `40px` a la primera i última coberta.
-- **Do** conservar l'amplada mínima de `3330px` quan hi ha llibres, també després de filtrar o cercar.
+- **Do** conservar l'amplada mínima de `3440px` quan hi ha llibres, també després de filtrar o cercar.
 - **Do** mostrar els valors d'estat amb la inicial en majúscula, mantenint el valor original per filtrar.
 - **Do** mantenir el focus visible en gris fosc (`#555555`) sobre fons clar i blanc sobre la capçalera.
 - **Do** respectar l'ordre del front matter a la modal i limitar-hi l'edició a `estat` i `valoracio`.

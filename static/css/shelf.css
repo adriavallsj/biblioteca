@@ -382,9 +382,24 @@ summary {
   width: max-content;
 }
 
-/* Amplada mínima equivalent a 10 llibres de 300px + 9 gaps de 30px + marges de 30px */
+/* Amplada mínima equivalent a 10 llibres de 300px + 9 gaps de 40px + marges de 40px */
 .shelves.has-books {
-  min-width: 3330px;
+  min-width: 3440px;
+}
+
+.result-count {
+  position: absolute;
+  z-index: 2;
+  top: 1rem;
+  left: 1rem;
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid rgb(41 37 31 / 14%);
+  border-radius: 999px;
+  background: rgb(238 238 238 / 88%);
+  color: #555;
+  font: 0.78rem/1.2 "PT Mono", ui-monospace, monospace;
+  pointer-events: none;
 }
 
 .shelf-row {
@@ -583,7 +598,7 @@ summary {
   margin: 0.75rem 0.75rem -3.25rem 0;
   place-items: center;
   border: 1px solid #cccccc;
-  border-radius: 30%;
+  border-radius: 50%;
   background: #fafafa;
   color: #444;
   cursor: pointer;

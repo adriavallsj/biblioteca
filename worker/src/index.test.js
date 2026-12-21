@@ -41,6 +41,17 @@ test("updates only the requested front matter field and preserves the rest", () 
   assert.match(updated, /Text del llibre\./);
 });
 
+test("can batch status and rating changes in one markdown update", () => {
+  const source = "---\nestat: pendent\nvaloracio: 2\npublicar: true\n---\n";
+  const updated = replaceFrontMatterValue(
+    replaceFrontMatterValue(source, "estat", "llegit"),
+    "valoracio",
+    5,
+  );
+  assert.match(updated, /estat: llegit/);
+  assert.match(updated, /valoracio: 5/);
+});
+
 test("refuses missing, duplicate, or disallowed fields", () => {
   assert.equal(replaceFrontMatterValue("---\nestat: pendent\n---\n", "tags", []), null);
   assert.equal(
