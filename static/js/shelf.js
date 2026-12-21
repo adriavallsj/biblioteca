@@ -71,6 +71,7 @@
   let suppressClick = false;
   let drag = null;
   let pinch = null;
+  let clickCandidate = null;
   let lastBookCard = null;
   let lastBookId = null;
   let modalEdited = false;
@@ -1058,6 +1059,13 @@
   }
 
   function applyUrlState() {
+    const previousState = JSON.stringify({
+      search: searchInput.value,
+      sort: sortMode,
+      filters: Object.fromEntries(
+        Object.entries(activeFilters).map(([key, values]) => [key, [...values].sort()]),
+      ),
+    });
     const params = new URLSearchParams(window.location.search);
     searchInput.value = params.get("cerca") || "";
     const requestedSort = params.get("ordre") || "default";
@@ -1076,6 +1084,16 @@
       const selected = new Set(params.getAll(key).map(normalized).filter((value) => allowed.has(value)));
       if (selected.size) activeFilters[key] = selected;
     }
+    return (
+      previousState !==
+      JSON.stringify({
+        search: searchInput.value,
+        sort: sortMode,
+        filters: Object.fromEntries(
+          Object.entries(activeFilters).map(([key, values]) => [key, [...values].sort()]),
+        ),
+      })
+    );
   }
 
   function updateUrl({ push = false, bookId } = {}) {
@@ -1105,7 +1123,8 @@
   }
 
   function restoreUrlState() {
-    applyUrlState();
+    const filtersChanged = applyUrlState();
+    if (!filtersChanged) return;
     syncFilterPanels();
     renderBooks();
     requestAnimationFrame(setInitialView);
@@ -1148,14 +1167,16 @@
     updateUrl();
   });
 
-  shelves.addEventListener("click", (event) => {
-    const card = event.target.closest(".book-card");
-    if (!card) return;
+  viewport.addEventListener("click", (event) => {
     if (suppressClick) {
       event.preventDefault();
       event.stopPropagation();
+      clickCandidate = null;
       return;
     }
+    const card = event.target.closest?.(".book-card") || clickCandidate;
+    clickCandidate = null;
+    if (!card) return;
     const book = books.find((item) => item.id === card.dataset.bookId);
     if (book) openBook(book, card);
   });
@@ -1169,7 +1190,6 @@
     if (modalEdited) {
       modalEdited = false;
       renderBooks();
-      requestAnimationFrame(setInitialView);
     }
     const card =
       (lastBookCard && lastBookCard.isConnected && lastBookCard) ||
@@ -1224,6 +1244,7 @@
         originX: panX,
         originY: panY,
         moved: false,
+        card: event.target.closest?.(".book-card") || null,
       };
       pinch = null;
     } else if (pointers.size === 2) {
@@ -1271,7 +1292,7 @@
     if (!drag || drag.pointerId !== event.pointerId) return;
     const deltaX = event.clientX - drag.startX;
     const deltaY = event.clientY - drag.startY;
-    if (!drag.moved && Math.hypot(deltaX, deltaY) > 7) {
+    if (!drag.moved && Math.hypot(deltaX, deltaY) > 12) {
       drag.moved = true;
       viewport.classList.add("is-dragging");
       if (!viewport.hasPointerCapture(event.pointerId)) {
@@ -1289,8 +1310,16 @@
 
   function endPointer(event) {
     if (event.pointerType === "touch") flushTouchWorldUpdate();
-    if (drag && drag.pointerId === event.pointerId && drag.moved) {
-      suppressClick = true;
+    if (drag && drag.pointerId === event.pointerId) {
+      if (drag.moved) suppressClick = true;
+      else if (event.type === "pointerup") {
+        clickCandidate = drag.card;
+        window.setTimeout(() => {
+          clickCandidate = null;
+        }, 0);
+      } else {
+        clickCandidate = null;
+      }
     }
     pointers.delete(event.pointerId);
     if (pointers.size === 0 && suppressClick) {
