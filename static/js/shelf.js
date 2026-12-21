@@ -26,7 +26,7 @@
     const fields = book.fields || {};
     Object.assign(fields, readOptimisticFields(book.id));
     const searchText = normalized(
-      ["titol", "autor", "editorial", "categoria", "genere", "idioma", "estat"]
+      ["titol", "autor", "editorial", "categoria", "genere"]
         .map((key) => valueText(fields[key]))
         .join(" "),
     );
