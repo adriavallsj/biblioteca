@@ -5,6 +5,7 @@
 /public/
 /resources/_gen/
 /informe-biblioteca.md
+/.opencode/skills/impeccable/
 /worker/.wrangler/
 /worker/node_modules/
 /worker/.dev.vars

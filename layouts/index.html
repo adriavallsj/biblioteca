@@ -37,10 +37,6 @@
       "idioma" .Params.idioma
       "valoracio" .Params.valoracio
       "estat" .Params.estat
-      "portada" .Params.portada
-      "mida" .Params.mida
-      "tags" (.Params.tags | default (slice))
-      "publicar" .Params.publicar
     }}
     {{/* Ordre de les propietats tal com apareixen al front matter */}}
     {{ $fieldOrder := slice }}
@@ -51,7 +47,10 @@
         {{ $front := index $frontMatter 0 | replaceRE `(?s)^---\r?\n|\r?\n---(?:\r?\n|$)` "" }}
         {{ range split $front "\n" }}
           {{ if findRE "^[A-Za-z_][A-Za-z0-9_]*:" . }}
-            {{ $fieldOrder = $fieldOrder | append (replaceRE ":.*$" "" .) }}
+            {{ $key := replaceRE ":.*$" "" . }}
+            {{ if not (in (slice "titol" "portada" "mida" "tags" "publicar") $key) }}
+              {{ $fieldOrder = $fieldOrder | append $key }}
+            {{ end }}
           {{ end }}
         {{ end }}
       {{ end }}
@@ -64,6 +63,7 @@
       "coverMobile" $coverMobile
       "coverWidth" $coverWidth
       "coverHeight" $coverHeight
+      "size" .Params.mida
     ) }}
   {{ end }}
 {{ end }}

@@ -1,13 +1,16 @@
 baseURL = "https://adriavallsj.github.io/biblioteca/"
 defaultContentLanguage = "ca"
 title = "Biblioteca"
-disableKinds = ["page", "section", "taxonomy", "term", "RSS", "sitemap"]
+disableKinds = ["section", "taxonomy", "term", "RSS", "sitemap"]
+
+[[cascade]]
+  [_build]
+    render = "never"
+  [_target]
+    path = "/llibres/**"
 
 [languages.ca]
   locale = "ca"
-
-[build]
-  writeStats = true
 
 # Publica les cobertes al camí /portades/... sense duplicar-les al repositori.
 [module]
@@ -15,20 +18,8 @@ disableKinds = ["page", "section", "taxonomy", "term", "RSS", "sitemap"]
     source = "content"
     target = "content"
   [[module.mounts]]
-    source = "data"
-    target = "data"
-  [[module.mounts]]
     source = "layouts"
     target = "layouts"
-  [[module.mounts]]
-    source = "i18n"
-    target = "i18n"
-  [[module.mounts]]
-    source = "archetypes"
-    target = "archetypes"
-  [[module.mounts]]
-    source = "assets"
-    target = "assets"
   [[module.mounts]]
     source = "static"
     target = "static"

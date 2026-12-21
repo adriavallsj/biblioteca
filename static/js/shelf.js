@@ -21,15 +21,25 @@
   if (!dataNode || !viewport || !world || !shelves) return;
 
   const BOOKS_PER_SHELF = 15;
-  const books = JSON.parse(dataNode.textContent || "[]").map((book) => ({
-    id: book.id,
-    fields: book.fields || {},
-    cover: book.cover || "",
-    coverMobile: book.coverMobile || book.cover || "",
-    coverWidth: Number(book.coverWidth) || 0,
-    coverHeight: Number(book.coverHeight) || 0,
-    fieldOrder: Array.isArray(book.fieldOrder) ? book.fieldOrder : [],
-  }));
+  const books = JSON.parse(dataNode.textContent || "[]").map((book) => {
+    const fields = book.fields || {};
+    const searchText = normalized(
+      ["titol", "autor", "editorial", "categoria", "genere", "idioma", "estat"]
+        .map((key) => valueText(fields[key]))
+        .join(" "),
+    );
+    return {
+      id: book.id,
+      fields,
+      cover: book.cover || "",
+      coverMobile: book.coverMobile || book.cover || "",
+      coverWidth: Number(book.coverWidth) || 0,
+      coverHeight: Number(book.coverHeight) || 0,
+      size: book.size || "",
+      searchText,
+      fieldOrder: Array.isArray(book.fieldOrder) ? book.fieldOrder : [],
+    };
+  });
   const collator = new Intl.Collator("ca", {
     sensitivity: "base",
     numeric: true,
@@ -49,10 +59,6 @@
     idioma: "Idioma",
     valoracio: "Valoració",
     estat: "Estat",
-    portada: "Portada",
-    mida: "Mida",
-    tags: "Etiquetes",
-    publicar: "Publicar",
   };
 
   let sortMode = "default";
@@ -194,7 +200,6 @@
         labelEl,
         defaultLabel,
         labels,
-        labelsEl: null,
       };
       filterPanelStates.push(state);
 
@@ -267,10 +272,7 @@
 
   function matchesSearch(book, query) {
     if (!query) return true;
-    const searchable = ["titol", "autor", "editorial", "categoria", "genere", "idioma", "estat"]
-      .map((key) => valueText(book.fields[key]))
-      .join(" ");
-    return normalized(searchable).includes(query);
+    return book.searchText.includes(query);
   }
 
   function coverElement(book, className = "book-cover") {
@@ -328,7 +330,7 @@
     button.type = "button";
     button.className = "book-card";
     button.dataset.bookId = book.id;
-    button.dataset.size = normalized(book.fields.mida) || "mitjà";
+    button.dataset.size = normalized(book.size) || "mitjà";
     button.setAttribute("aria-label", `Obre la fitxa: ${titleOf(book)}${book.fields.autor ? `, ${book.fields.autor}` : ""}`);
     button.append(coverElement(book));
     return button;
@@ -987,6 +989,7 @@
   }
 
   function resetLibrary() {
+    window.clearTimeout(searchTimer);
     activeFilters = {};
     searchInput.value = "";
     sortMode = "default";
@@ -1000,9 +1003,13 @@
     requestAnimationFrame(setInitialView);
   }
 
+  let searchTimer = null;
   searchInput.addEventListener("input", () => {
-    renderBooks();
-    requestAnimationFrame(setInitialView);
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(() => {
+      renderBooks();
+      requestAnimationFrame(setInitialView);
+    }, 120);
   });
 
   document.querySelector("#reset-all").addEventListener("click", resetLibrary);

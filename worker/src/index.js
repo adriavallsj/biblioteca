@@ -3,6 +3,8 @@ const OAUTH_STATE_TTL_SECONDS = 5 * 60;
 const ALLOWED_STATUSES = new Set(["abandonat", "llegint", "llegit", "pendent"]);
 const GITHUB_API_VERSION = "2026-03-10";
 const loginAttempts = new Map();
+let installationTokenCache = null;
+let installationTokenRequest = null;
 
 export default {
   async fetch(request, env) {
@@ -277,21 +279,39 @@ async function getSession(request, env) {
 }
 
 async function createInstallationToken(env) {
-  const appJwt = await createAppJwt(env);
-  const response = await fetch(
-    `https://api.github.com/app/installations/${encodeURIComponent(env.GITHUB_APP_INSTALLATION_ID)}/access_tokens`,
-    {
-      method: "POST",
-      headers: githubHeaders(`Bearer ${appJwt}`),
-      body: JSON.stringify({
-        permissions: { contents: "write" },
-      }),
-    },
-  );
-  if (!response.ok) throw new Error(`GitHub installation token failed: ${response.status}`);
-  const data = await response.json();
-  if (!data.token) throw new Error("GitHub installation token missing");
-  return data.token;
+  if (installationTokenCache && installationTokenCache.expiresAt > Date.now() + 5 * 60_000) {
+    return installationTokenCache.token;
+  }
+  if (installationTokenRequest) return installationTokenRequest;
+
+  installationTokenRequest = (async () => {
+    const appJwt = await createAppJwt(env);
+    const response = await fetch(
+      `https://api.github.com/app/installations/${encodeURIComponent(env.GITHUB_APP_INSTALLATION_ID)}/access_tokens`,
+      {
+        method: "POST",
+        headers: githubHeaders(`Bearer ${appJwt}`),
+        body: JSON.stringify({
+          permissions: { contents: "write" },
+        }),
+      },
+    );
+    if (!response.ok) throw new Error(`GitHub installation token failed: ${response.status}`);
+    const data = await response.json();
+    if (!data.token) throw new Error("GitHub installation token missing");
+    const parsedExpiry = Date.parse(data.expires_at);
+    installationTokenCache = {
+      token: data.token,
+      expiresAt: Number.isFinite(parsedExpiry) ? parsedExpiry : Date.now() + 50 * 60_000,
+    };
+    return data.token;
+  })();
+
+  try {
+    return await installationTokenRequest;
+  } finally {
+    installationTokenRequest = null;
+  }
 }
 
 async function createAppJwt(env) {
