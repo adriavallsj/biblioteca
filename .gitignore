@@ -4,3 +4,7 @@
 /hugo_stats.json
 /public/
 /resources/_gen/
+/informe-biblioteca.md
+/worker/.wrangler/
+/worker/node_modules/
+/worker/.dev.vars

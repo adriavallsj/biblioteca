@@ -46,10 +46,13 @@
     {{ $fieldOrder := slice }}
     {{ $filePath := .File.Path }}
     {{ with readFile (printf "content/%s" $filePath) }}
-      {{ $front := index (split . "---") 1 }}
-      {{ range split $front "\n" }}
-        {{ if findRE "^[A-Za-z_][A-Za-z0-9_]*:" . }}
-          {{ $fieldOrder = $fieldOrder | append (replaceRE ":.*$" "" .) }}
+      {{ $frontMatter := findRE `(?s)^---\r?\n(.*?)\r?\n---(?:\r?\n|$)` . 1 }}
+      {{ if $frontMatter }}
+        {{ $front := index $frontMatter 0 | replaceRE `(?s)^---\r?\n|\r?\n---(?:\r?\n|$)` "" }}
+        {{ range split $front "\n" }}
+          {{ if findRE "^[A-Za-z_][A-Za-z0-9_]*:" . }}
+            {{ $fieldOrder = $fieldOrder | append (replaceRE ":.*$" "" .) }}
+          {{ end }}
         {{ end }}
       {{ end }}
     {{ end }}
@@ -126,7 +129,7 @@
 
         <button id="reset-all" class="reset-control control-pill" type="button">Restablir</button>
 
-        <a class="site-title" href="{{ "/" | relURL }}" aria-label="Biblioteca, torna a l'inici">Biblioteca.</a>
+        <a class="site-title" href="{{ site.Home.RelPermalink }}" aria-label="Biblioteca, torna a l'inici">Biblioteca.</a>
       </div>
     </header>
 

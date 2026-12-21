@@ -1,6 +1,7 @@
 baseURL = "https://adriavallsj.github.io/biblioteca/"
 defaultContentLanguage = "ca"
 title = "Biblioteca"
+disableKinds = ["page", "section", "taxonomy", "term", "RSS", "sitemap"]
 
 [languages.ca]
   locale = "ca"

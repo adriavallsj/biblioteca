@@ -2,6 +2,7 @@ const SESSION_TTL_SECONDS = 8 * 60 * 60;
 const OAUTH_STATE_TTL_SECONDS = 5 * 60;
 const ALLOWED_STATUSES = new Set(["abandonat", "llegint", "llegit", "pendent"]);
 const GITHUB_API_VERSION = "2026-03-10";
+const loginAttempts = new Map();
 
 export default {
   async fetch(request, env) {
@@ -59,6 +60,26 @@ export default {
 };
 
 async function startLogin(request, env) {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const now = Date.now();
+  const rate = loginAttempts.get(ip);
+  if (rate && now - rate.startedAt < 60_000 && rate.count >= 10) {
+    return new Response("Massa intents. Torna-ho a provar d'aquí a un minut.", {
+      status: 429,
+      headers: { "Cache-Control": "no-store", "Retry-After": "60" },
+    });
+  }
+  if (loginAttempts.size > 2_000) {
+    for (const [key, attempt] of loginAttempts) {
+      if (now - attempt.startedAt >= 60_000) loginAttempts.delete(key);
+    }
+  }
+  loginAttempts.set(
+    ip,
+    rate && now - rate.startedAt < 60_000
+      ? { startedAt: rate.startedAt, count: rate.count + 1 }
+      : { startedAt: now, count: 1 },
+  );
   const state = randomToken();
   const verifier = randomToken();
   const challenge = await createCodeChallenge(verifier);

@@ -90,7 +90,11 @@
   }
 
   function normalized(value) {
-    return valueText(value).trim().toLocaleLowerCase("ca");
+    return valueText(value)
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toLocaleLowerCase("ca");
   }
 
   function displayFilterValue(key, text) {
@@ -154,7 +158,10 @@
       const selected = activeFilters[state.key] || "";
       state.labelEl.textContent = selected ? state.labels.get(selected) || state.defaultLabel : state.defaultLabel;
       state.panel.classList.toggle("is-active", Boolean(selected));
-      state.panel.setAttribute("aria-label", selected ? `${state.defaultLabel}: ${state.labelEl.textContent}` : state.defaultLabel);
+      state.panel.querySelector("summary")?.setAttribute(
+        "aria-label",
+        selected ? `${state.defaultLabel}: ${state.labelEl.textContent}` : state.defaultLabel,
+      );
       state.popover.querySelectorAll('input[type="radio"]').forEach((input) => {
         input.checked = input.value === selected;
       });
@@ -260,7 +267,9 @@
 
   function matchesSearch(book, query) {
     if (!query) return true;
-    const searchable = Object.values(book.fields).map(valueText).join(" ");
+    const searchable = ["titol", "autor", "editorial", "categoria", "genere", "idioma", "estat"]
+      .map((key) => valueText(book.fields[key]))
+      .join(" ");
     return normalized(searchable).includes(query);
   }
 
@@ -1048,7 +1057,8 @@
   });
   document.querySelector("#zoom-fit").addEventListener("click", () => {
     userHasMovedView = true;
-    fitShelfWidth();
+    if (isMobileView()) fitShelfHeight();
+    else fitShelfWidth();
   });
 
   viewport.addEventListener(
@@ -1072,8 +1082,7 @@
     if (event.target.closest?.(".zoom-controls")) return;
     userHasMovedView = true;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    const captureTarget = event.target.closest?.(".book-card") || viewport;
-    captureTarget.setPointerCapture(event.pointerId);
+    viewport.setPointerCapture(event.pointerId);
     if (pointers.size === 1) {
       drag = {
         pointerId: event.pointerId,
@@ -1169,6 +1178,21 @@
 
   viewport.addEventListener("pointerup", endPointer);
   viewport.addEventListener("pointercancel", endPointer);
+  viewport.addEventListener("lostpointercapture", (event) => {
+    pointers.delete(event.pointerId);
+    if (pointers.size === 0) {
+      drag = null;
+      pinch = null;
+      viewport.classList.remove("is-dragging");
+    }
+  });
+  window.addEventListener("blur", () => {
+    pointers.clear();
+    drag = null;
+    pinch = null;
+    suppressClick = false;
+    viewport.classList.remove("is-dragging");
+  });
   viewport.addEventListener("keydown", (event) => {
     if (event.target !== viewport) return;
     const step = 70;
@@ -1228,6 +1252,6 @@
     for (const state of filterPanelStates) {
       if (state.panel.open) positionPopover(state);
     }
-    requestAnimationFrame(setInitialView);
+    if (!userHasMovedView) requestAnimationFrame(setInitialView);
   });
 })();
