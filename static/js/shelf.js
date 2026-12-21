@@ -1216,7 +1216,6 @@
     if (event.target.closest?.(".zoom-controls")) return;
     userHasMovedView = true;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    viewport.setPointerCapture(event.pointerId);
     if (pointers.size === 1) {
       drag = {
         pointerId: event.pointerId,
@@ -1228,6 +1227,9 @@
       };
       pinch = null;
     } else if (pointers.size === 2) {
+      for (const pointerId of pointers.keys()) {
+        if (!viewport.hasPointerCapture(pointerId)) viewport.setPointerCapture(pointerId);
+      }
       suppressClick = true;
       const points = [...pointers.values()];
       pinch = {
@@ -1272,6 +1274,9 @@
     if (!drag.moved && Math.hypot(deltaX, deltaY) > 7) {
       drag.moved = true;
       viewport.classList.add("is-dragging");
+      if (!viewport.hasPointerCapture(event.pointerId)) {
+        viewport.setPointerCapture(event.pointerId);
+      }
     }
     if (drag.moved) {
       event.preventDefault();
