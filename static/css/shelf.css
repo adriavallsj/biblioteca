@@ -390,7 +390,7 @@ summary {
 .result-count {
   position: absolute;
   z-index: 2;
-  top: 1rem;
+  bottom: 1rem;
   left: 1rem;
   margin: 0;
   padding: 0.4rem 0.6rem;
