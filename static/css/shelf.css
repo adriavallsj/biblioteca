@@ -21,7 +21,8 @@
   --control-bg: #4d4d4d;
   --control-border: #808080;
   --control-hover: #5c5c5c;
-  --shelf-bg: #eeeeee;
+  --shelf-bg: #a8947e;
+  --modal-bg: #eeeeee;
   --ink: #29251f;
   --muted: #746d61;
   --line: #d7d0c1;
@@ -571,7 +572,7 @@ summary {
   overflow: auto;
   border: 1px solid rgb(0 0 0 / 16%);
   border-radius: 1rem;
-  background: var(--shelf-bg);
+  background: var(--modal-bg);
   color: #222222;
   font-family: "PT Mono", ui-monospace, Menlo, "Courier New", monospace;
   box-shadow: 0 1.5rem 5rem rgb(20 16 11 / 35%);

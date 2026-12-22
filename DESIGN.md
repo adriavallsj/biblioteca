@@ -7,7 +7,8 @@ colors:
   control-bg: "#4d4d4d"
   control-border: "#808080"
   control-hover: "#5c5c5c"
-  shelf-bg: "#eeeeee"
+  shelf-bg: "#a8947e"
+  modal-bg: "#eeeeee"
   steel: "#9da2a7"
   steel-light: "#c3c7ca"
   steel-dark: "#6b7075"
@@ -106,7 +107,7 @@ components:
 
 **Creative North Star: "La prestatgeria de casa"**
 
-La web és una prestatgeria física i plana: les cobertes dels llibres són les protagonistes i la interfície s'ha de retirar per deixar-les respirar. La capçalera fosca actua com una eina de consulta compacta, mentre que la prestatgeria ocupa tota la finestra amb un fons clar i baldes d'acer galvanitzat.
+La web és una prestatgeria física i plana: les cobertes dels llibres són les protagonistes i la interfície s'ha de retirar per deixar-les respirar. La capçalera fosca actua com una eina de consulta compacta, mentre que la prestatgeria ocupa tota la finestra amb un fons de fusta càlid i baldes d'acer galvanitzat.
 
 El llenguatge visual combina una tipografia monoespaiada de caràcter tècnic (**PT Mono**) per als controls i les dades amb una serif itàlica (**PT Serif Italic**) per al logotip i el títol de les fitxes. Els accents de color són mínims i funcionals: el blau del botó «Restablir», el daurat de les estrelles de valoració i els colors dels estats.
 
@@ -119,7 +120,7 @@ El llenguatge visual combina una tipografia monoespaiada de caràcter tècnic (*
 
 ## Colors
 
-Paleta continguda: grisos foscos per a la capçalera, un fons clar neutre per a la prestatgeria i acer galvanitzat com a únic element material.
+Paleta continguda: grisos foscos per a la capçalera, un fons de fusta càlid per a la prestatgeria, una modal clara i acer galvanitzat com a únic element material.
 
 ### Neutral
 - **Capçalera** (`#333333`): fons del header i color del `theme-color`.
@@ -127,7 +128,8 @@ Paleta continguda: grisos foscos per a la capçalera, un fons clar neutre per a 
 - **Control** (`#4d4d4d`): fons de buscador, pastilles, controls de zoom i botons.
 - **Control hover** (`#5c5c5c`): estat hover dels controls.
 - **Contorn de control** (`#808080`): vora dels controls de la capçalera.
-- **Fons de prestatgeria** (`#eeeeee`): fons del viewport i de la fitxa modal.
+- **Fons de prestatgeria** (`#a8947e`): fons del viewport de la prestatgeria.
+- **Fons de modal** (`#eeeeee`): fons clar de la fitxa modal.
 - **Tinta** (`#29251f`): text general sobre fons clar.
 - **Text apagat** (`#746d61`): etiquetes i text secundari.
 - **Focus** (`#555555`): contorn de focus en elements sobre fons clar.
@@ -138,7 +140,7 @@ Paleta continguda: grisos foscos per a la capçalera, un fons clar neutre per a 
 - **Estats**: Abandonat `#b0584f`, Llegint `#3f8ea6`, Llegit `#5a8f5a`, Pendent `#b58b3a`. S'usen al punt de color de les pastilles d'estat.
 
 
-**The #eee Stage Rule.** El fons de la prestatgeria i de la modal és sempre `#eeeeee`; les cobertes i les baldes són les que aporten color i textura.
+**The Warm Shelf Rule.** El fons del viewport de la prestatgeria és sempre `#a8947e`; la fitxa modal conserva el fons clar `#eeeeee`.
 
 **The Single Blue Rule.** El blau només apareix al botó «Restablir»; no s'ha de fer servir com a color decoratiu d'altres controls.
 
@@ -199,7 +201,7 @@ Fosca, compacta i enganxada a dalt. Conté el buscador, l'ordenació, tres filtr
 Panell fosc (`#3f3f3f`) amb vora `#808080`, radi `0.625rem`, ombra forta i opcions amb casella de selecció múltiple. Estat hover de l'opció `rgb(255 255 255 / 8%)`. En pantalles estretes es posiciona fix sota la capçalera.
 
 ### Prestatgeria i coberta
-- **Filera**: fons `#eeeeee`, llibres alineats a baix, balda d'acer galvanitzat de 50px amb textura i relleu.
+- **Filera**: fons `#a8947e`, llibres alineats a baix, balda d'acer galvanitzat de 50px amb textura i relleu.
 - **Llibre**: botó sense fons ni vora, amplada segons `mida`, coberta `width: 100%` i `height: auto`. Hover/focus: puja `15px` i augmenta l'ombra. Focus visible amb contorn `#555555`.
 - **Sense coberta**: placeholder `#d7c8ad` amb text centrat i proporció `2 / 3`.
 
@@ -221,7 +223,7 @@ Missatge centrat (`Cap llibre`) en Georgia, amplada màxima `30rem`, sense balde
 
 ### Do:
 - **Do** mantenir les cobertes sense cantonades arrodonides (`border-radius: 0`) i amb `height: auto`, respectant la seva proporció natural.
-- **Do** fer servir `#eeeeee` com a fons de la prestatgeria i de la fitxa modal.
+- **Do** fer servir `#a8947e` com a fons de la prestatgeria i conservar `#eeeeee` per a la fitxa modal.
 - **Do** mantenir 15 llibres per filera, `gap: 40px` i marges de `40px` a la primera i última coberta.
 - **Do** conservar l'amplada mínima de `3440px` quan hi ha llibres, també després de filtrar o cercar.
 - **Do** mostrar els valors d'estat amb la inicial en majúscula, mantenint el valor original per filtrar.

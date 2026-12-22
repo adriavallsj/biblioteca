@@ -36,6 +36,7 @@ No eliminar, renombrar ni normalitzar camps o valors de les fitxes en bloc sense
 - La vista principal és una prestatgeria frontal i plana, amb les cobertes completes visibles.
 - La vista inicial és propera i centrada en una filera: mostrar aproximadament la filera central sencera i mitja filera per sobre i per sota, tant a ordinador com a mòbil.
 - Limitar el desplaçament a les vores de la prestatgeria; no permetre explorar espai buit.
+- A mòbil (fins a 700 px), limitar el zoom-out perquè no quedi espai buit per sobre o per sota de la prestatgeria; el mínim de zoom ha de tenir en compte tant l'amplada com l'alçada de la vista.
 - En clicar una coberta, obrir una finestra modal amb tots els camps del front matter del llibre excepte mida i tags.
 - L'ordre alfabètic per defecte és editorial A–Z, després autor A–Z pel seu últim mot i, en cas d'empat, títol A–Z.
 - Oferir també ordenació alfabètica, exclusivament per títol, autor o gènere. En ordenar per autor, fer servir l'últim mot del camp `autor`.

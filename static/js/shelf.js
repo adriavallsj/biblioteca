@@ -462,8 +462,15 @@
     const rect = viewport.getBoundingClientRect();
     const worldWidth = world.scrollWidth;
     if (!worldWidth || !rect.width) return 0.22;
-    // No es pot allunyar més enllà d'encaixar l'ample sencer de la filera.
-    return Math.min(1, rect.width / worldWidth);
+    const widthFit = rect.width / worldWidth;
+    if (isMobileView()) {
+      const worldHeight = world.scrollHeight;
+      const heightFit = worldHeight && rect.height ? rect.height / worldHeight : widthFit;
+      // En mòbil, no permetre reduir fins que aparegui espai buit per sobre o per sota.
+      return Math.min(1, Math.max(widthFit, heightFit));
+    }
+    // A escriptori, el límit d'allunyament encaixa l'ample sencer de la filera.
+    return Math.min(1, widthFit);
   }
 
   function maxScale() {
