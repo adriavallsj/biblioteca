@@ -203,7 +203,7 @@ Panell fosc (`#3f3f3f`) amb vora `#808080`, radi `0.625rem`, ombra forta i opcio
 
 ### Prestatgeria i coberta
 - **Filera**: fons `#a8947e`, llibres alineats a baix, balda d'acer galvanitzat de 50px amb textura i relleu.
-- **Llibre**: botó sense fons ni vora, amplada segons `mida`, coberta `width: 100%` i `height: auto`. L'efecte d'elevació de `40px` i l'ombra només s'apliquen amb hover i punter fi (també amb focus de teclat en aquests dispositius); en tàctil no s'aplica mai. El contorn de focus visible `#555555` es reserva per a la navegació amb teclat: en tancar la modal amb tàctil no es deixa el focus a la coberta.
+- **Llibre**: botó sense fons ni vora, amplada segons `mida`, coberta `width: 100%` i `height: auto`. L'efecte d'elevació de `40px` i l'ombra només s'apliquen amb hover i punter fi (també amb focus de teclat en aquests dispositius); en tàctil no s'aplica mai. El contorn de focus visible `#555555` es reserva per a la navegació amb teclat: en tancar la modal amb tàctil no es deixa el focus a la coberta ni, en mòbil, al viewport de la prestatgeria.
 - **Sense coberta**: placeholder `#d7c8ad` amb text centrat i proporció `2 / 3`.
 
 ### Controls de zoom

@@ -1179,6 +1179,21 @@
     else history.replaceState(state, "", url);
   }
 
+  function clearMobileShelfFocus() {
+    if (!isMobileView() || lastInteractionWasKeyboard) return;
+    const active = document.activeElement;
+    if (active && active !== document.body && typeof active.blur === "function") {
+      active.blur();
+    }
+    requestAnimationFrame(() => {
+      if (!isMobileView() || lastInteractionWasKeyboard) return;
+      const current = document.activeElement;
+      if (current && current !== document.body && typeof current.blur === "function") {
+        current.blur();
+      }
+    });
+  }
+
   function closeBookDialog() {
     if (history.state?.bibliotecaModal && new URLSearchParams(location.search).has("llibre")) {
       history.back();
@@ -1263,6 +1278,7 @@
       if (lastInteractionWasKeyboard) card.focus();
       else card.blur();
     }
+    if (!lastInteractionWasKeyboard) clearMobileShelfFocus();
     lastBookCard = null;
     lastBookId = null;
     if (viewBeforeDialog) {
