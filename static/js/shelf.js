@@ -578,19 +578,33 @@
     return window.matchMedia("(max-width: 700px)").matches;
   }
 
-  // A mòbil, la vista inicial encaixa tot l'ample vertical (de la primera a l'última balda).
+  // A mòbil, emmarca aproximadament set fileres centrals quan n'hi ha prou.
   function fitShelfHeight() {
     const rect = viewport.getBoundingClientRect();
     const worldWidth = world.scrollWidth;
     const worldHeight = world.scrollHeight;
     if (!worldWidth || !worldHeight) return;
-    if (!shelves.querySelector(".shelf-row")) {
+    const rows = [...shelves.querySelectorAll(".shelf-row")];
+    if (!rows.length) {
       centerEmptyState();
       return;
     }
-    scale = clampScale(rect.height / worldHeight);
+
+    const targetRows = 7;
+    if (rows.length >= targetRows) {
+      const start = Math.round((rows.length - targetRows) / 2);
+      const visibleRows = rows.slice(start, start + targetRows);
+      const top = visibleRows[0].offsetTop;
+      const bottom = visibleRows.at(-1).offsetTop + visibleRows.at(-1).offsetHeight;
+      const visibleHeight = bottom - top;
+      const centerY = (top + bottom) / 2;
+      scale = clampScale(rect.height / visibleHeight);
+      panY = rect.height / 2 - centerY * scale;
+    } else {
+      scale = clampScale(rect.height / worldHeight);
+      panY = (rect.height - worldHeight * scale) / 2;
+    }
     panX = (rect.width - worldWidth * scale) / 2;
-    panY = (rect.height - worldHeight * scale) / 2;
     updateWorld();
   }
 

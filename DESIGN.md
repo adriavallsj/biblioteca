@@ -166,7 +166,7 @@ PT Mono dóna un to precís i de catàleg a tots els controls i propietats. PT S
 - **Amplada dels llibres**: `petit` 270px, `mitjà` 300px, `gran` 330px, `extragran` 360px. L'alçada de la coberta surt de la imatge (`height: auto`) i les cobertes s'alineen per baix; l'alçada de cada filera la determina el llibre més alt.
 - **Amplada mínima amb llibres**: `3440px`, equivalent a 10 llibres de 300px, 9 gaps de 40px i dos marges de 40px. Així les files incompletes o filtrades no s'escurcen.
 - **Alçada mínima en mòbil**: amb menys de 50 resultats visibles, reservar espai vertical en blanc perquè la prestatgeria mantingui com a mínim l'alçada de cinc files de 10 llibres; no afegir baldes buides. A escriptori no s'aplica.
-- **Vista inicial**: a escriptori encaixa l'ample sencer de la prestatgeria; a mòbil (`≤700px`) encaixa el total vertical, de la primera a l'última balda. El zoom-out no pot anar més enllà de l'ample sencer de la filera.
+- **Vista inicial**: a escriptori mostra aproximadament una filera sencera i mitja per sobre i per sota; a mòbil (`≤700px`) mostra aproximadament set fileres centrals (sis senceres i mitja per sobre i per sota). Si hi ha menys de set fileres, enquadra el contingut disponible.
 - **Desplaçament**: el límit horitzontal deixa sempre 40px respecte de la primera i l'última coberta.
 - **Modal**: amplada màxima `43rem`, màxima alçada `min(88vh, 52rem)`, graella de dues columnes (coberta + dades). El bloc de dades s'alinea per dalt amb la coberta. Per sota de `480px` passa a una columna.
 
