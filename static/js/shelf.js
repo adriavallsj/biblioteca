@@ -598,7 +598,9 @@
       const bottom = visibleRows.at(-1).offsetTop + visibleRows.at(-1).offsetHeight;
       const visibleHeight = bottom - top;
       const centerY = (top + bottom) / 2;
-      scale = clampScale(rect.height / visibleHeight);
+      // L'enquadrament inicial prioritza l'alçada de set fileres, encara que
+      // això impliqui que la prestatgeria no càpiga sencera horitzontalment.
+      scale = Math.min(1, rect.height / visibleHeight);
       panY = rect.height / 2 - centerY * scale;
     } else {
       scale = clampScale(rect.height / worldHeight);
