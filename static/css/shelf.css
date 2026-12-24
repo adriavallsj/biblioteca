@@ -496,10 +496,16 @@ summary {
   text-align: center;
 }
 
-.book-card:hover .book-cover,
 .book-card:focus-visible .book-cover {
   transform: perspective(600px) rotateX(5deg) rotateY(-5deg) translateY(-40px) scale(105%);
   box-shadow: 10px 15px 20px rgb(0 0 0 / 35%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .book-card:hover .book-cover {
+    transform: perspective(600px) rotateX(5deg) rotateY(-5deg) translateY(-40px) scale(105%);
+    box-shadow: 10px 15px 20px rgb(0 0 0 / 35%);
+  }
 }
 
 .book-card:focus-visible {

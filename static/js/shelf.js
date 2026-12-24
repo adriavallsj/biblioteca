@@ -26,7 +26,7 @@
     const fields = book.fields || {};
     Object.assign(fields, readOptimisticFields(book.id));
     const searchText = normalized(
-      ["titol", "autor", "editorial", "categoria", "genere"]
+      ["titol", "autor", "editorial", "categoria", "genere", "tags"]
         .map((key) => valueText(fields[key]))
         .join(" "),
     );
@@ -403,6 +403,7 @@
       empty.className = "empty-state";
       empty.textContent = "No s'han trobat llibres amb aquests criteris.";
       shelves.append(empty);
+      applyMobileShelfHeight(visibleBooks);
       updateWorld();
       resultCount.textContent = `0 / ${books.length}`;
       return;
@@ -418,8 +419,48 @@
       );
     }
     shelves.append(fragment);
+    applyMobileShelfHeight(visibleBooks);
     updateWorld();
     resultCount.textContent = `${visibleBooks.length} / ${books.length}`;
+  }
+
+  function applyMobileShelfHeight(visibleBooks) {
+    shelves.querySelector(".shelf-spacer")?.remove();
+    shelves.style.minHeight = "";
+    if (!isMobileView() || visibleBooks.length >= BOOKS_PER_SHELF * 5) return;
+
+    const rowHeights = [...shelves.querySelectorAll(".shelf-row")].map(
+      (row) => row.getBoundingClientRect().height,
+    );
+    const tallestVisibleRow = Math.max(0, ...rowHeights);
+    const tallestBookHeight = Math.max(
+      0,
+      ...books.map((book) => {
+        const width =
+          normalized(book.size) === "petit"
+            ? 270
+            : normalized(book.size) === "gran"
+              ? 330
+              : normalized(book.size) === "extragran"
+                ? 360
+                : 300;
+        const ratio =
+          book.coverWidth > 0 && book.coverHeight > 0
+            ? book.coverHeight / book.coverWidth
+            : 1.5;
+        return width * ratio + 110;
+      }),
+    );
+    const rowHeight = Math.max(tallestVisibleRow, tallestBookHeight);
+    const minimumHeight = rowHeight * 5;
+    const spacerHeight = Math.max(0, minimumHeight - shelves.scrollHeight);
+    if (spacerHeight > 0) {
+      const spacer = document.createElement("div");
+      spacer.className = "shelf-spacer";
+      spacer.setAttribute("aria-hidden", "true");
+      spacer.style.height = `${spacerHeight}px`;
+      shelves.append(spacer);
+    }
   }
 
   function updateWorld() {

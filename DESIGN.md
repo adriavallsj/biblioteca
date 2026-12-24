@@ -165,6 +165,7 @@ PT Mono dóna un to precís i de catàleg a tots els controls i propietats. PT S
 - **Prestatgeria**: ocupa tota la resta del viewport, sense marges laterals. Cada filera conté 15 llibres, `gap: 40px`, `padding: 60px 40px 50px` i una balda de `50px` a la base.
 - **Amplada dels llibres**: `petit` 270px, `mitjà` 300px, `gran` 330px, `extragran` 360px. L'alçada de la coberta surt de la imatge (`height: auto`) i les cobertes s'alineen per baix; l'alçada de cada filera la determina el llibre més alt.
 - **Amplada mínima amb llibres**: `3440px`, equivalent a 10 llibres de 300px, 9 gaps de 40px i dos marges de 40px. Així les files incompletes o filtrades no s'escurcen.
+- **Alçada mínima en mòbil**: amb menys de 75 resultats visibles, reservar espai vertical en blanc perquè la prestatgeria mantingui com a mínim l'alçada de cinc files; no afegir baldes buides. A escriptori no s'aplica.
 - **Vista inicial**: a escriptori encaixa l'ample sencer de la prestatgeria; a mòbil (`≤700px`) encaixa el total vertical, de la primera a l'última balda. El zoom-out no pot anar més enllà de l'ample sencer de la filera.
 - **Desplaçament**: el límit horitzontal deixa sempre 40px respecte de la primera i l'última coberta.
 - **Modal**: amplada màxima `43rem`, màxima alçada `min(88vh, 52rem)`, graella de dues columnes (coberta + dades). El bloc de dades s'alinea per dalt amb la coberta. Per sota de `480px` passa a una columna.
@@ -202,7 +203,7 @@ Panell fosc (`#3f3f3f`) amb vora `#808080`, radi `0.625rem`, ombra forta i opcio
 
 ### Prestatgeria i coberta
 - **Filera**: fons `#a8947e`, llibres alineats a baix, balda d'acer galvanitzat de 50px amb textura i relleu.
-- **Llibre**: botó sense fons ni vora, amplada segons `mida`, coberta `width: 100%` i `height: auto`. Hover/focus: puja `15px` i augmenta l'ombra. Focus visible amb contorn `#555555`.
+- **Llibre**: botó sense fons ni vora, amplada segons `mida`, coberta `width: 100%` i `height: auto`. Hover (només dispositius amb hover i punter fi) i focus de teclat: puja `40px` i augmenta l'ombra. Focus visible amb contorn `#555555`. A mòbil no s'aplica l'efecte hover.
 - **Sense coberta**: placeholder `#d7c8ad` amb text centrat i proporció `2 / 3`.
 
 ### Controls de zoom
