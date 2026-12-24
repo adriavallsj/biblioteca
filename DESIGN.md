@@ -162,10 +162,10 @@ PT Mono dóna un to precís i de catàleg a tots els controls i propietats. PT S
 
 - **Capçalera d'escriptori**: alçada `75px`, padding horitzontal i gap `1.25rem`. Controls de `2.5rem` d'alçada; buscador flexible fins a `25rem`; pastilles d'ordenació i filtres de `12.5rem`; botó «Restablir» i logotip de `2.2rem` a la dreta.
 - **Capçalera estreta (`≤1340px`)**: graella de dues files: buscador + «Restablir» + logotip a dalt, i les quatre pastilles en una fila a baix. Per sota de `370px`, les pastilles passen a 2×2.
-- **Prestatgeria**: ocupa tota la resta del viewport, sense marges laterals. Cada filera conté 15 llibres, `gap: 40px`, `padding: 60px 40px 50px` i una balda de `50px` a la base.
+- **Prestatgeria**: ocupa tota la resta del viewport, sense marges laterals. Cada filera conté 15 llibres a escriptori i 10 a mòbil (`≤700px`), amb `gap: 40px`, `padding: 60px 40px 50px` i una balda de `50px` a la base.
 - **Amplada dels llibres**: `petit` 270px, `mitjà` 300px, `gran` 330px, `extragran` 360px. L'alçada de la coberta surt de la imatge (`height: auto`) i les cobertes s'alineen per baix; l'alçada de cada filera la determina el llibre més alt.
 - **Amplada mínima amb llibres**: `3440px`, equivalent a 10 llibres de 300px, 9 gaps de 40px i dos marges de 40px. Així les files incompletes o filtrades no s'escurcen.
-- **Alçada mínima en mòbil**: amb menys de 75 resultats visibles, reservar espai vertical en blanc perquè la prestatgeria mantingui com a mínim l'alçada de cinc files; no afegir baldes buides. A escriptori no s'aplica.
+- **Alçada mínima en mòbil**: amb menys de 50 resultats visibles, reservar espai vertical en blanc perquè la prestatgeria mantingui com a mínim l'alçada de cinc files de 10 llibres; no afegir baldes buides. A escriptori no s'aplica.
 - **Vista inicial**: a escriptori encaixa l'ample sencer de la prestatgeria; a mòbil (`≤700px`) encaixa el total vertical, de la primera a l'última balda. El zoom-out no pot anar més enllà de l'ample sencer de la filera.
 - **Desplaçament**: el límit horitzontal deixa sempre 40px respecte de la primera i l'última coberta.
 - **Modal**: amplada màxima `43rem`, màxima alçada `min(88vh, 52rem)`, graella de dues columnes (coberta + dades). El bloc de dades s'alinea per dalt amb la coberta. Per sota de `480px` passa a una columna.
@@ -225,7 +225,7 @@ Missatge centrat (`Cap llibre`) en Georgia, amplada màxima `30rem`, sense balde
 ### Do:
 - **Do** mantenir les cobertes sense cantonades arrodonides (`border-radius: 0`) i amb `height: auto`, respectant la seva proporció natural.
 - **Do** fer servir `#a8947e` com a fons de la prestatgeria i conservar `#eeeeee` per a la fitxa modal.
-- **Do** mantenir 15 llibres per filera, `gap: 40px` i marges de `40px` a la primera i última coberta.
+- **Do** mantenir 15 llibres per filera a escriptori i 10 a mòbil, amb `gap: 40px` i marges de `40px` a la primera i última coberta.
 - **Do** conservar l'amplada mínima de `3440px` quan hi ha llibres, també després de filtrar o cercar.
 - **Do** mostrar els valors d'estat amb la inicial en majúscula, mantenint el valor original per filtrar.
 - **Do** mantenir el focus visible en gris fosc (`#555555`) sobre fons clar i blanc sobre la capçalera.

@@ -21,7 +21,8 @@
 
   if (!dataNode || !viewport || !world || !shelves) return;
 
-  const BOOKS_PER_SHELF = 15;
+  const BOOKS_PER_SHELF_DESKTOP = 15;
+  const BOOKS_PER_SHELF_MOBILE = 10;
   const books = JSON.parse(dataNode.textContent || "[]").map((book) => {
     const fields = book.fields || {};
     Object.assign(fields, readOptimisticFields(book.id));
@@ -84,6 +85,7 @@
   let editorStatusElement = null;
   let editorAuthButton = null;
   let userHasMovedView = false;
+  let renderedMobileView = null;
   const filterPanelStates = [];
   const pointers = new Map();
   const pendingBookSaves = new Map();
@@ -395,6 +397,10 @@
     const visibleBooks = books
       .filter((book) => matchesFilters(book) && matchesSearch(book, query))
       .sort(compareBooks);
+    const booksPerShelf = isMobileView()
+      ? BOOKS_PER_SHELF_MOBILE
+      : BOOKS_PER_SHELF_DESKTOP;
+    renderedMobileView = isMobileView();
 
     shelves.replaceChildren();
     shelves.classList.toggle("has-books", visibleBooks.length > 0);
@@ -410,11 +416,11 @@
     }
 
     const fragment = document.createDocumentFragment();
-    for (let index = 0; index < visibleBooks.length; index += BOOKS_PER_SHELF) {
+    for (let index = 0; index < visibleBooks.length; index += booksPerShelf) {
       fragment.append(
         makeShelfRow(
-          visibleBooks.slice(index, index + BOOKS_PER_SHELF),
-          Math.floor(index / BOOKS_PER_SHELF) + 1,
+          visibleBooks.slice(index, index + booksPerShelf),
+          Math.floor(index / booksPerShelf) + 1,
         ),
       );
     }
@@ -427,7 +433,7 @@
   function applyMobileShelfHeight(visibleBooks) {
     shelves.querySelector(".shelf-spacer")?.remove();
     shelves.style.minHeight = "";
-    if (!isMobileView() || visibleBooks.length >= BOOKS_PER_SHELF * 5) return;
+    if (!isMobileView() || visibleBooks.length >= BOOKS_PER_SHELF_MOBILE * 5) return;
 
     const rowHeights = [...shelves.querySelectorAll(".shelf-row")].map(
       (row) => row.getBoundingClientRect().height,
@@ -1499,6 +1505,9 @@
   window.addEventListener("resize", () => {
     for (const state of filterPanelStates) {
       if (state.panel.open) positionPopover(state);
+    }
+    if (renderedMobileView !== isMobileView()) {
+      renderBooks();
     }
     if (!userHasMovedView) requestAnimationFrame(setInitialView);
   });

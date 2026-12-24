@@ -9,6 +9,8 @@ valoracio: "4"
 estat: llegit
 portada: portades/quebrada.png
 mida: petit
-tags: []
+tags:
+  - western
+  - nouvelle
 publicar: true
 ---

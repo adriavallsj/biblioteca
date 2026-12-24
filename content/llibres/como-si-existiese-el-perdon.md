@@ -11,5 +11,6 @@ portada: portades/perdon.png
 mida: petit
 tags:
   - nouvelle
+  - western
 publicar: true
 ---
