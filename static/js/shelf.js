@@ -22,7 +22,7 @@
   if (!dataNode || !viewport || !world || !shelves) return;
 
   const BOOKS_PER_SHELF_DESKTOP = 15;
-  const BOOKS_PER_SHELF_MOBILE = 10;
+  const BOOKS_PER_SHELF_MOBILE = 7;
   const books = JSON.parse(dataNode.textContent || "[]").map((book) => {
     const fields = book.fields || {};
     Object.assign(fields, readOptimisticFields(book.id));
@@ -552,7 +552,7 @@
     updateWorld();
   }
 
-  function fitShelfWidth(preserveVerticalCenter = true) {
+  function fitShelfWidth(preserveVerticalCenter = true, exactWidth = false) {
     const rect = viewport.getBoundingClientRect();
     const worldWidth = world.scrollWidth;
     if (!worldWidth || !world.scrollHeight) return;
@@ -562,7 +562,9 @@
       return;
     }
     const previousCenterWorldY = (rect.height / 2 - panY) / scale;
-    scale = clampScale(rect.width / worldWidth);
+    scale = exactWidth
+      ? Math.min(1, rect.width / worldWidth)
+      : clampScale(rect.width / worldWidth);
     panX = (rect.width - worldWidth * scale) / 2;
     if (preserveVerticalCenter) {
       panY = rect.height / 2 - previousCenterWorldY * scale;
@@ -578,42 +580,26 @@
     return window.matchMedia("(max-width: 700px)").matches;
   }
 
-  // A mòbil, emmarca aproximadament set fileres centrals quan n'hi ha prou.
+  // A mòbil, enquadra tota l'alçada de la prestatgeria.
   function fitShelfHeight() {
     const rect = viewport.getBoundingClientRect();
     const worldWidth = world.scrollWidth;
     const worldHeight = world.scrollHeight;
     if (!worldWidth || !worldHeight) return;
-    const rows = [...shelves.querySelectorAll(".shelf-row")];
-    if (!rows.length) {
+    if (!shelves.querySelector(".shelf-row")) {
       centerEmptyState();
       return;
     }
-
-    const targetRows = 7;
-    if (rows.length >= targetRows) {
-      const start = Math.round((rows.length - targetRows) / 2);
-      const visibleRows = rows.slice(start, start + targetRows);
-      const top = visibleRows[0].offsetTop;
-      const bottom = visibleRows.at(-1).offsetTop + visibleRows.at(-1).offsetHeight;
-      const visibleHeight = bottom - top;
-      const centerY = (top + bottom) / 2;
-      // L'enquadrament inicial prioritza l'alçada de set fileres, encara que
-      // això impliqui que la prestatgeria no càpiga sencera horitzontalment.
-      scale = Math.min(1, rect.height / visibleHeight);
-      panY = rect.height / 2 - centerY * scale;
-    } else {
-      scale = clampScale(rect.height / worldHeight);
-      panY = (rect.height - worldHeight * scale) / 2;
-    }
+    scale = clampScale(rect.height / worldHeight);
     panX = (rect.width - worldWidth * scale) / 2;
+    panY = (rect.height - worldHeight * scale) / 2;
     updateWorld();
   }
 
   // Vista per defecte: ample sencer a escriptori i total vertical a mòbil.
   function setInitialView() {
     if (isMobileView()) {
-      fitShelfHeight();
+      fitShelfWidth(false, true);
     } else {
       fitShelfWidth(false);
     }
