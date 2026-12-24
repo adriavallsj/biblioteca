@@ -164,7 +164,7 @@ PT Mono dóna un to precís i de catàleg a tots els controls i propietats. PT S
 - **Capçalera estreta (`≤1340px`)**: graella de dues files: buscador + «Restablir» + logotip a dalt, i les quatre pastilles en una fila a baix. Per sota de `370px`, les pastilles passen a 2×2.
 - **Prestatgeria**: ocupa tota la resta del viewport, sense marges laterals. Cada filera conté 15 llibres a escriptori i 7 a mòbil (`≤700px`), amb `gap: 40px`, `padding: 60px 40px 50px` i una balda de `50px` a la base.
 - **Amplada dels llibres**: `petit` 270px, `mitjà` 300px, `gran` 330px, `extragran` 360px. L'alçada de la coberta surt de la imatge (`height: auto`) i les cobertes s'alineen per baix; l'alçada de cada filera la determina el llibre més alt.
-- **Amplada mínima amb llibres**: `3440px`, equivalent a 10 llibres de 300px, 9 gaps de 40px i dos marges de 40px. Així les files incompletes o filtrades no s'escurcen.
+- **Amplada mínima amb llibres**: `3440px` a escriptori (10 llibres de 300px, 9 gaps de 40px i dos marges de 40px) i `2420px` a mòbil (`≤700px`; 7 llibres, 6 gaps i dos marges de 40px). Així les files incompletes o filtrades no s'escurcen.
 - **Alçada mínima en mòbil**: amb menys de 35 resultats visibles, reservar espai vertical en blanc perquè la prestatgeria mantingui com a mínim l'alçada de cinc files de 7 llibres; no afegir baldes buides. A escriptori no s'aplica.
 - **Vista inicial**: encaixar tota l'amplada de la prestatgeria tant a escriptori com a mòbil.
 - **Desplaçament**: el límit horitzontal deixa sempre 40px respecte de la primera i l'última coberta.
@@ -226,7 +226,7 @@ Missatge centrat (`Cap llibre`) en Georgia, amplada màxima `30rem`, sense balde
 - **Do** mantenir les cobertes sense cantonades arrodonides (`border-radius: 0`) i amb `height: auto`, respectant la seva proporció natural.
 - **Do** fer servir `#a8947e` com a fons de la prestatgeria i conservar `#eeeeee` per a la fitxa modal.
 - **Do** mantenir 15 llibres per filera a escriptori i 7 a mòbil, amb `gap: 40px` i marges de `40px` a la primera i última coberta.
-- **Do** conservar l'amplada mínima de `3440px` quan hi ha llibres, també després de filtrar o cercar.
+- **Do** conservar l'amplada mínima de `3440px` a escriptori i `2420px` a mòbil quan hi ha llibres, també després de filtrar o cercar.
 - **Do** mostrar els valors d'estat amb la inicial en majúscula, mantenint el valor original per filtrar.
 - **Do** mantenir el focus visible en gris fosc (`#555555`) sobre fons clar i blanc sobre la capçalera.
 - **Do** respectar l'ordre del front matter a la modal i limitar-hi l'edició a `estat` i `valoracio`.

@@ -383,7 +383,7 @@ summary {
   width: max-content;
 }
 
-/* Amplada mínima equivalent a 10 llibres de 300px + 9 gaps de 40px + marges de 40px */
+/* Amplada mínima d'escriptori equivalent a 10 llibres de 300px + 9 gaps + marges */
 .shelves.has-books {
   min-width: 3440px;
 }
@@ -973,6 +973,13 @@ summary {
 
   .dialog-cover {
     max-width: 12rem;
+  }
+}
+
+@media (max-width: 700px) {
+  /* 7 llibres de 300px + 6 gaps de 40px + marges de 40px */
+  .shelves.has-books {
+    min-width: 2420px;
   }
 }
 
