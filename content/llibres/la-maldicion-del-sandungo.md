@@ -9,6 +9,8 @@ valoracio: "2"
 estat: llegit
 portada: portades/sandungo.png
 mida: petit
-tags: []
+tags:
+  - western
+  - contes
 publicar: true
 ---
