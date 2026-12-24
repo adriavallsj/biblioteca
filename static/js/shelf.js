@@ -86,6 +86,7 @@
   let editorAuthButton = null;
   let userHasMovedView = false;
   let renderedMobileView = null;
+  let lastInteractionWasKeyboard = false;
   const filterPanelStates = [];
   const pointers = new Map();
   const pendingBookSaves = new Map();
@@ -1258,7 +1259,10 @@
     const card =
       (lastBookCard && lastBookCard.isConnected && lastBookCard) ||
       (lastBookId ? shelves.querySelector(`.book-card[data-book-id="${CSS.escape(lastBookId)}"]`) : null);
-    if (card) card.focus();
+    if (card) {
+      if (lastInteractionWasKeyboard) card.focus();
+      else card.blur();
+    }
     lastBookCard = null;
     lastBookId = null;
     if (viewBeforeDialog) {
@@ -1461,6 +1465,21 @@
     updateWorld();
     event.preventDefault();
   });
+
+  document.addEventListener(
+    "pointerdown",
+    () => {
+      lastInteractionWasKeyboard = false;
+    },
+    true,
+  );
+  document.addEventListener(
+    "keydown",
+    () => {
+      lastInteractionWasKeyboard = true;
+    },
+    true,
+  );
 
   document.addEventListener("pointerdown", (event) => {
     if (event.target.closest?.(".filter-panel")) return;
